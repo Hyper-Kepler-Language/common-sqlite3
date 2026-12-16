@@ -1,0 +1,1303 @@
+// The raw layer of the package `sqlite3`: what sqlite3.h declares, as hkl
+// declares it. Written by `hklc bind`: do not change it, run the command again.
+// What programs use is the safe layer, lib.hkl, which is written by hand.
+//
+//   hklc bind ../sqlite-src/sqlite-amalgamation-3550000/sqlite3.h --check
+//
+// C compiler: clang version 22.1.8 (https://github.com/llvm/llvm-project ca7933e47d3a3451d81e72ac174dcb5aa28b59d1)
+// Target: x86_64-pc-windows-msvc. It is made for this target: the size of C's `long`,
+// whether `char` has a sign, the type of an enum and the layout of structs differ
+// between systems, so another one gets raw.hkl made for it (`--target`).
+
+// ----- types -----
+
+// struct sqlite3, typedef sqlite3
+// C does not show its fields: it is only used through a `ptr`.
+public type Sqlite3 {
+}
+
+// struct sqlite3_file, typedef sqlite3_file
+public type Sqlite3_file {
+    public ptr<Sqlite3_io_methods> pMethods;
+}
+
+extend Sqlite3_file with Zero {
+}
+
+// struct sqlite3_io_methods, typedef sqlite3_io_methods
+public type Sqlite3_io_methods {
+    public int32 iVersion;
+    public extern function<int32(copy ptr<Sqlite3_file>)> xClose;
+    public extern function<int32(copy ptr<Sqlite3_file>, copy ptr<uint8>, copy int32, copy Sqlite3_int64)> xRead;
+    public extern function<int32(copy ptr<Sqlite3_file>, copy ptr<uint8>, copy int32, copy Sqlite3_int64)> xWrite;
+    public extern function<int32(copy ptr<Sqlite3_file>, copy Sqlite3_int64)> xTruncate;
+    public extern function<int32(copy ptr<Sqlite3_file>, copy int32)> xSync;
+    public extern function<int32(copy ptr<Sqlite3_file>, copy ptr<Sqlite3_int64>)> xFileSize;
+    public extern function<int32(copy ptr<Sqlite3_file>, copy int32)> xLock;
+    public extern function<int32(copy ptr<Sqlite3_file>, copy int32)> xUnlock;
+    public extern function<int32(copy ptr<Sqlite3_file>, copy ptr<int32>)> xCheckReservedLock;
+    public extern function<int32(copy ptr<Sqlite3_file>, copy int32, copy ptr<uint8>)> xFileControl;
+    public extern function<int32(copy ptr<Sqlite3_file>)> xSectorSize;
+    public extern function<int32(copy ptr<Sqlite3_file>)> xDeviceCharacteristics;
+    public extern function<int32(copy ptr<Sqlite3_file>, copy int32, copy int32, copy int32, copy ptr<ptr<uint8>>)> xShmMap;
+    public extern function<int32(copy ptr<Sqlite3_file>, copy int32, copy int32, copy int32)> xShmLock;
+    public extern function<void(copy ptr<Sqlite3_file>)> xShmBarrier;
+    public extern function<int32(copy ptr<Sqlite3_file>, copy int32)> xShmUnmap;
+    public extern function<int32(copy ptr<Sqlite3_file>, copy Sqlite3_int64, copy int32, copy ptr<ptr<uint8>>)> xFetch;
+    public extern function<int32(copy ptr<Sqlite3_file>, copy Sqlite3_int64, copy ptr<uint8>)> xUnfetch;
+}
+
+extend Sqlite3_io_methods with Zero {
+}
+
+// struct sqlite3_mutex, typedef sqlite3_mutex
+// C does not show its fields: it is only used through a `ptr`.
+public type Sqlite3_mutex {
+}
+
+// struct sqlite3_api_routines, typedef sqlite3_api_routines
+// C does not show its fields: it is only used through a `ptr`.
+public type Sqlite3_api_routines {
+}
+
+// struct sqlite3_vfs, typedef sqlite3_vfs
+public type Sqlite3_vfs {
+    public int32 iVersion;
+    public int32 szOsFile;
+    public int32 mxPathname;
+    public ptr<Sqlite3_vfs> pNext;
+    public ptr<uint8> zName;
+    public ptr<uint8> pAppData;
+    public extern function<int32(copy ptr<Sqlite3_vfs>, copy Sqlite3_filename, copy ptr<Sqlite3_file>, copy int32, copy ptr<int32>)> xOpen;
+    public extern function<int32(copy ptr<Sqlite3_vfs>, copy ptr<uint8>, copy int32)> xDelete;
+    public extern function<int32(copy ptr<Sqlite3_vfs>, copy ptr<uint8>, copy int32, copy ptr<int32>)> xAccess;
+    public extern function<int32(copy ptr<Sqlite3_vfs>, copy ptr<uint8>, copy int32, copy ptr<uint8>)> xFullPathname;
+    public extern function<ptr<uint8>(copy ptr<Sqlite3_vfs>, copy ptr<uint8>)> xDlOpen;
+    public extern function<void(copy ptr<Sqlite3_vfs>, copy int32, copy ptr<uint8>)> xDlError;
+    public extern function<extern function<void()>(copy ptr<Sqlite3_vfs>, copy ptr<uint8>, copy ptr<uint8>)> xDlSym;
+    public extern function<void(copy ptr<Sqlite3_vfs>, copy ptr<uint8>)> xDlClose;
+    public extern function<int32(copy ptr<Sqlite3_vfs>, copy int32, copy ptr<uint8>)> xRandomness;
+    public extern function<int32(copy ptr<Sqlite3_vfs>, copy int32)> xSleep;
+    public extern function<int32(copy ptr<Sqlite3_vfs>, copy ptr<float64>)> xCurrentTime;
+    public extern function<int32(copy ptr<Sqlite3_vfs>, copy int32, copy ptr<uint8>)> xGetLastError;
+    public extern function<int32(copy ptr<Sqlite3_vfs>, copy ptr<Sqlite3_int64>)> xCurrentTimeInt64;
+    public extern function<int32(copy ptr<Sqlite3_vfs>, copy ptr<uint8>, copy Sqlite3_syscall_ptr)> xSetSystemCall;
+    public extern function<Sqlite3_syscall_ptr(copy ptr<Sqlite3_vfs>, copy ptr<uint8>)> xGetSystemCall;
+    public extern function<ptr<uint8>(copy ptr<Sqlite3_vfs>, copy ptr<uint8>)> xNextSystemCall;
+}
+
+extend Sqlite3_vfs with Zero {
+}
+
+// struct sqlite3_mem_methods, typedef sqlite3_mem_methods
+public type Sqlite3_mem_methods {
+    public extern function<ptr<uint8>(copy int32)> xMalloc;
+    public extern function<void(copy ptr<uint8>)> xFree;
+    public extern function<ptr<uint8>(copy ptr<uint8>, copy int32)> xRealloc;
+    public extern function<int32(copy ptr<uint8>)> xSize;
+    public extern function<int32(copy int32)> xRoundup;
+    public extern function<int32(copy ptr<uint8>)> xInit;
+    public extern function<void(copy ptr<uint8>)> xShutdown;
+    public ptr<uint8> pAppData;
+}
+
+extend Sqlite3_mem_methods with Zero {
+}
+
+// struct sqlite3_stmt, typedef sqlite3_stmt
+// C does not show its fields: it is only used through a `ptr`.
+public type Sqlite3_stmt {
+}
+
+// struct sqlite3_value, typedef sqlite3_value
+// C does not show its fields: it is only used through a `ptr`.
+public type Sqlite3_value {
+}
+
+// struct sqlite3_context, typedef sqlite3_context
+// C does not show its fields: it is only used through a `ptr`.
+public type Sqlite3_context {
+}
+
+// struct sqlite3_vtab, typedef sqlite3_vtab
+public type Sqlite3_vtab {
+    public ptr<Sqlite3_module> pModule;
+    public int32 nRef;
+    public ptr<uint8> zErrMsg;
+}
+
+extend Sqlite3_vtab with Zero {
+}
+
+// struct sqlite3_index_info, typedef sqlite3_index_info
+public type Sqlite3_index_info {
+    public int32 nConstraint;
+    public ptr<Sqlite3_index_constraint> aConstraint;
+    public int32 nOrderBy;
+    public ptr<Sqlite3_index_orderby> aOrderBy;
+    public ptr<Sqlite3_index_constraint_usage> aConstraintUsage;
+    public int32 idxNum;
+    public ptr<uint8> idxStr;
+    public int32 needToFreeIdxStr;
+    public int32 orderByConsumed;
+    public float64 estimatedCost;
+    public Sqlite3_int64 estimatedRows;
+    public int32 idxFlags;
+    public Sqlite3_uint64 colUsed;
+}
+
+extend Sqlite3_index_info with Zero {
+}
+
+// struct sqlite3_vtab_cursor, typedef sqlite3_vtab_cursor
+public type Sqlite3_vtab_cursor {
+    public ptr<Sqlite3_vtab> pVtab;
+}
+
+extend Sqlite3_vtab_cursor with Zero {
+}
+
+// struct sqlite3_module, typedef sqlite3_module
+public type Sqlite3_module {
+    public int32 iVersion;
+    public extern function<int32(copy ptr<Sqlite3>, copy ptr<uint8>, copy int32, copy ptr<ptr<uint8>>, copy ptr<ptr<Sqlite3_vtab>>, copy ptr<ptr<uint8>>)> xCreate;
+    public extern function<int32(copy ptr<Sqlite3>, copy ptr<uint8>, copy int32, copy ptr<ptr<uint8>>, copy ptr<ptr<Sqlite3_vtab>>, copy ptr<ptr<uint8>>)> xConnect;
+    public extern function<int32(copy ptr<Sqlite3_vtab>, copy ptr<Sqlite3_index_info>)> xBestIndex;
+    public extern function<int32(copy ptr<Sqlite3_vtab>)> xDisconnect;
+    public extern function<int32(copy ptr<Sqlite3_vtab>)> xDestroy;
+    public extern function<int32(copy ptr<Sqlite3_vtab>, copy ptr<ptr<Sqlite3_vtab_cursor>>)> xOpen;
+    public extern function<int32(copy ptr<Sqlite3_vtab_cursor>)> xClose;
+    public extern function<int32(copy ptr<Sqlite3_vtab_cursor>, copy int32, copy ptr<uint8>, copy int32, copy ptr<ptr<Sqlite3_value>>)> xFilter;
+    public extern function<int32(copy ptr<Sqlite3_vtab_cursor>)> xNext;
+    public extern function<int32(copy ptr<Sqlite3_vtab_cursor>)> xEof;
+    public extern function<int32(copy ptr<Sqlite3_vtab_cursor>, copy ptr<Sqlite3_context>, copy int32)> xColumn;
+    public extern function<int32(copy ptr<Sqlite3_vtab_cursor>, copy ptr<Sqlite3_int64>)> xRowid;
+    public extern function<int32(copy ptr<Sqlite3_vtab>, copy int32, copy ptr<ptr<Sqlite3_value>>, copy ptr<Sqlite3_int64>)> xUpdate;
+    public extern function<int32(copy ptr<Sqlite3_vtab>)> xBegin;
+    public extern function<int32(copy ptr<Sqlite3_vtab>)> xSync;
+    public extern function<int32(copy ptr<Sqlite3_vtab>)> xCommit;
+    public extern function<int32(copy ptr<Sqlite3_vtab>)> xRollback;
+    public extern function<int32(copy ptr<Sqlite3_vtab>, copy int32, copy ptr<uint8>, copy ptr<extern function<void(copy ptr<Sqlite3_context>, copy int32, copy ptr<ptr<Sqlite3_value>>)>>, copy ptr<ptr<uint8>>)> xFindFunction;
+    public extern function<int32(copy ptr<Sqlite3_vtab>, copy ptr<uint8>)> xRename;
+    public extern function<int32(copy ptr<Sqlite3_vtab>, copy int32)> xSavepoint;
+    public extern function<int32(copy ptr<Sqlite3_vtab>, copy int32)> xRelease;
+    public extern function<int32(copy ptr<Sqlite3_vtab>, copy int32)> xRollbackTo;
+    public extern function<int32(copy ptr<uint8>)> xShadowName;
+    public extern function<int32(copy ptr<Sqlite3_vtab>, copy ptr<uint8>, copy ptr<uint8>, copy int32, copy ptr<ptr<uint8>>)> xIntegrity;
+}
+
+extend Sqlite3_module with Zero {
+}
+
+// struct sqlite3_index_constraint
+public type Sqlite3_index_constraint {
+    public int32 iColumn;
+    public uint8 op;
+    public uint8 usable;
+    public int32 iTermOffset;
+}
+
+extend Sqlite3_index_constraint with Zero {
+}
+
+// struct sqlite3_index_orderby
+public type Sqlite3_index_orderby {
+    public int32 iColumn;
+    public uint8 desc;
+}
+
+extend Sqlite3_index_orderby with Zero {
+}
+
+// struct sqlite3_index_constraint_usage
+public type Sqlite3_index_constraint_usage {
+    public int32 argvIndex;
+    public uint8 omit;
+}
+
+extend Sqlite3_index_constraint_usage with Zero {
+}
+
+// struct sqlite3_blob, typedef sqlite3_blob
+// C does not show its fields: it is only used through a `ptr`.
+public type Sqlite3_blob {
+}
+
+// struct sqlite3_mutex_methods, typedef sqlite3_mutex_methods
+public type Sqlite3_mutex_methods {
+    public extern function<int32()> xMutexInit;
+    public extern function<int32()> xMutexEnd;
+    public extern function<ptr<Sqlite3_mutex>(copy int32)> xMutexAlloc;
+    public extern function<void(copy ptr<Sqlite3_mutex>)> xMutexFree;
+    public extern function<void(copy ptr<Sqlite3_mutex>)> xMutexEnter;
+    public extern function<int32(copy ptr<Sqlite3_mutex>)> xMutexTry;
+    public extern function<void(copy ptr<Sqlite3_mutex>)> xMutexLeave;
+    public extern function<int32(copy ptr<Sqlite3_mutex>)> xMutexHeld;
+    public extern function<int32(copy ptr<Sqlite3_mutex>)> xMutexNotheld;
+}
+
+extend Sqlite3_mutex_methods with Zero {
+}
+
+// struct sqlite3_str, typedef sqlite3_str
+// C does not show its fields: it is only used through a `ptr`.
+public type Sqlite3_str {
+}
+
+// struct sqlite3_pcache, typedef sqlite3_pcache
+// C does not show its fields: it is only used through a `ptr`.
+public type Sqlite3_pcache {
+}
+
+// struct sqlite3_pcache_page, typedef sqlite3_pcache_page
+public type Sqlite3_pcache_page {
+    public ptr<uint8> pBuf;
+    public ptr<uint8> pExtra;
+}
+
+extend Sqlite3_pcache_page with Zero {
+}
+
+// struct sqlite3_pcache_methods2, typedef sqlite3_pcache_methods2
+public type Sqlite3_pcache_methods2 {
+    public int32 iVersion;
+    public ptr<uint8> pArg;
+    public extern function<int32(copy ptr<uint8>)> xInit;
+    public extern function<void(copy ptr<uint8>)> xShutdown;
+    public extern function<ptr<Sqlite3_pcache>(copy int32, copy int32, copy int32)> xCreate;
+    public extern function<void(copy ptr<Sqlite3_pcache>, copy int32)> xCachesize;
+    public extern function<int32(copy ptr<Sqlite3_pcache>)> xPagecount;
+    public extern function<ptr<Sqlite3_pcache_page>(copy ptr<Sqlite3_pcache>, copy uint32, copy int32)> xFetch;
+    public extern function<void(copy ptr<Sqlite3_pcache>, copy ptr<Sqlite3_pcache_page>, copy int32)> xUnpin;
+    public extern function<void(copy ptr<Sqlite3_pcache>, copy ptr<Sqlite3_pcache_page>, copy uint32, copy uint32)> xRekey;
+    public extern function<void(copy ptr<Sqlite3_pcache>, copy uint32)> xTruncate;
+    public extern function<void(copy ptr<Sqlite3_pcache>)> xDestroy;
+    public extern function<void(copy ptr<Sqlite3_pcache>)> xShrink;
+}
+
+extend Sqlite3_pcache_methods2 with Zero {
+}
+
+// struct sqlite3_pcache_methods, typedef sqlite3_pcache_methods
+public type Sqlite3_pcache_methods {
+    public ptr<uint8> pArg;
+    public extern function<int32(copy ptr<uint8>)> xInit;
+    public extern function<void(copy ptr<uint8>)> xShutdown;
+    public extern function<ptr<Sqlite3_pcache>(copy int32, copy int32)> xCreate;
+    public extern function<void(copy ptr<Sqlite3_pcache>, copy int32)> xCachesize;
+    public extern function<int32(copy ptr<Sqlite3_pcache>)> xPagecount;
+    public extern function<ptr<uint8>(copy ptr<Sqlite3_pcache>, copy uint32, copy int32)> xFetch;
+    public extern function<void(copy ptr<Sqlite3_pcache>, copy ptr<uint8>, copy int32)> xUnpin;
+    public extern function<void(copy ptr<Sqlite3_pcache>, copy ptr<uint8>, copy uint32, copy uint32)> xRekey;
+    public extern function<void(copy ptr<Sqlite3_pcache>, copy uint32)> xTruncate;
+    public extern function<void(copy ptr<Sqlite3_pcache>)> xDestroy;
+}
+
+extend Sqlite3_pcache_methods with Zero {
+}
+
+// struct sqlite3_backup, typedef sqlite3_backup
+// C does not show its fields: it is only used through a `ptr`.
+public type Sqlite3_backup {
+}
+
+// struct sqlite3_snapshot, typedef sqlite3_snapshot
+public type Sqlite3_snapshot {
+    public uint8[48] hidden;
+}
+
+extend Sqlite3_snapshot with Zero {
+}
+
+// struct sqlite3_rtree_geometry, typedef sqlite3_rtree_geometry
+public type Sqlite3_rtree_geometry {
+    public ptr<uint8> pContext;
+    public int32 nParam;
+    public ptr<Sqlite3_rtree_dbl> aParam;
+    public ptr<uint8> pUser;
+    public extern function<void(copy ptr<uint8>)> xDelUser;
+}
+
+extend Sqlite3_rtree_geometry with Zero {
+}
+
+// struct sqlite3_rtree_query_info, typedef sqlite3_rtree_query_info
+public type Sqlite3_rtree_query_info {
+    public ptr<uint8> pContext;
+    public int32 nParam;
+    public ptr<Sqlite3_rtree_dbl> aParam;
+    public ptr<uint8> pUser;
+    public extern function<void(copy ptr<uint8>)> xDelUser;
+    public ptr<Sqlite3_rtree_dbl> aCoord;
+    public ptr<uint32> anQueue;
+    public int32 nCoord;
+    public int32 iLevel;
+    public int32 mxLevel;
+    public Sqlite3_int64 iRowid;
+    public Sqlite3_rtree_dbl rParentScore;
+    public int32 eParentWithin;
+    public int32 eWithin;
+    public Sqlite3_rtree_dbl rScore;
+    public ptr<ptr<Sqlite3_value>> apSqlParam;
+}
+
+extend Sqlite3_rtree_query_info with Zero {
+}
+
+public type Fts5ExtensionApi {
+    public int32 iVersion;
+    public extern function<ptr<uint8>(copy ptr<Fts5Context>)> xUserData;
+    public extern function<int32(copy ptr<Fts5Context>)> xColumnCount;
+    public extern function<int32(copy ptr<Fts5Context>, copy ptr<Sqlite3_int64>)> xRowCount;
+    public extern function<int32(copy ptr<Fts5Context>, copy int32, copy ptr<Sqlite3_int64>)> xColumnTotalSize;
+    public extern function<int32(copy ptr<Fts5Context>, copy ptr<uint8>, copy int32, copy ptr<uint8>, copy extern function<int32(copy ptr<uint8>, copy int32, copy ptr<uint8>, copy int32, copy int32, copy int32)>)> xTokenize;
+    public extern function<int32(copy ptr<Fts5Context>)> xPhraseCount;
+    public extern function<int32(copy ptr<Fts5Context>, copy int32)> xPhraseSize;
+    public extern function<int32(copy ptr<Fts5Context>, copy ptr<int32>)> xInstCount;
+    public extern function<int32(copy ptr<Fts5Context>, copy int32, copy ptr<int32>, copy ptr<int32>, copy ptr<int32>)> xInst;
+    public extern function<Sqlite3_int64(copy ptr<Fts5Context>)> xRowid;
+    public extern function<int32(copy ptr<Fts5Context>, copy int32, copy ptr<ptr<uint8>>, copy ptr<int32>)> xColumnText;
+    public extern function<int32(copy ptr<Fts5Context>, copy int32, copy ptr<int32>)> xColumnSize;
+    public extern function<int32(copy ptr<Fts5Context>, copy int32, copy ptr<uint8>, copy extern function<int32(copy ptr<Fts5ExtensionApi>, copy ptr<Fts5Context>, copy ptr<uint8>)>)> xQueryPhrase;
+    public extern function<int32(copy ptr<Fts5Context>, copy ptr<uint8>, copy extern function<void(copy ptr<uint8>)>)> xSetAuxdata;
+    public extern function<ptr<uint8>(copy ptr<Fts5Context>, copy int32)> xGetAuxdata;
+    public extern function<int32(copy ptr<Fts5Context>, copy int32, copy ptr<Fts5PhraseIter>, copy ptr<int32>, copy ptr<int32>)> xPhraseFirst;
+    public extern function<void(copy ptr<Fts5Context>, copy ptr<Fts5PhraseIter>, copy ptr<int32>, copy ptr<int32>)> xPhraseNext;
+    public extern function<int32(copy ptr<Fts5Context>, copy int32, copy ptr<Fts5PhraseIter>, copy ptr<int32>)> xPhraseFirstColumn;
+    public extern function<void(copy ptr<Fts5Context>, copy ptr<Fts5PhraseIter>, copy ptr<int32>)> xPhraseNextColumn;
+    public extern function<int32(copy ptr<Fts5Context>, copy int32, copy int32, copy ptr<ptr<uint8>>, copy ptr<int32>)> xQueryToken;
+    public extern function<int32(copy ptr<Fts5Context>, copy int32, copy int32, copy ptr<ptr<uint8>>, copy ptr<int32>)> xInstToken;
+    public extern function<int32(copy ptr<Fts5Context>, copy int32, copy ptr<ptr<uint8>>, copy ptr<int32>)> xColumnLocale;
+    public extern function<int32(copy ptr<Fts5Context>, copy ptr<uint8>, copy int32, copy ptr<uint8>, copy int32, copy ptr<uint8>, copy extern function<int32(copy ptr<uint8>, copy int32, copy ptr<uint8>, copy int32, copy int32, copy int32)>)> xTokenize_v2;
+}
+
+extend Fts5ExtensionApi with Zero {
+}
+
+// C does not show its fields: it is only used through a `ptr`.
+public type Fts5Context {
+}
+
+public type Fts5PhraseIter {
+    public ptr<uint8> a;
+    public ptr<uint8> b;
+}
+
+extend Fts5PhraseIter with Zero {
+}
+
+// C does not show its fields: it is only used through a `ptr`.
+public type Fts5Tokenizer {
+}
+
+// struct fts5_tokenizer_v2, typedef fts5_tokenizer_v2
+public type Fts5_tokenizer_v2 {
+    public int32 iVersion;
+    public extern function<int32(copy ptr<uint8>, copy ptr<ptr<uint8>>, copy int32, copy ptr<ptr<Fts5Tokenizer>>)> xCreate;
+    public extern function<void(copy ptr<Fts5Tokenizer>)> xDelete;
+    public extern function<int32(copy ptr<Fts5Tokenizer>, copy ptr<uint8>, copy int32, copy ptr<uint8>, copy int32, copy ptr<uint8>, copy int32, copy extern function<int32(copy ptr<uint8>, copy int32, copy ptr<uint8>, copy int32, copy int32, copy int32)>)> xTokenize;
+}
+
+extend Fts5_tokenizer_v2 with Zero {
+}
+
+// struct fts5_tokenizer, typedef fts5_tokenizer
+public type Fts5_tokenizer {
+    public extern function<int32(copy ptr<uint8>, copy ptr<ptr<uint8>>, copy int32, copy ptr<ptr<Fts5Tokenizer>>)> xCreate;
+    public extern function<void(copy ptr<Fts5Tokenizer>)> xDelete;
+    public extern function<int32(copy ptr<Fts5Tokenizer>, copy ptr<uint8>, copy int32, copy ptr<uint8>, copy int32, copy extern function<int32(copy ptr<uint8>, copy int32, copy ptr<uint8>, copy int32, copy int32, copy int32)>)> xTokenize;
+}
+
+extend Fts5_tokenizer with Zero {
+}
+
+// struct fts5_api, typedef fts5_api
+public type Fts5_api {
+    public int32 iVersion;
+    public extern function<int32(copy ptr<Fts5_api>, copy ptr<uint8>, copy ptr<uint8>, copy ptr<Fts5_tokenizer>, copy extern function<void(copy ptr<uint8>)>)> xCreateTokenizer;
+    public extern function<int32(copy ptr<Fts5_api>, copy ptr<uint8>, copy ptr<ptr<uint8>>, copy ptr<Fts5_tokenizer>)> xFindTokenizer;
+    public extern function<int32(copy ptr<Fts5_api>, copy ptr<uint8>, copy ptr<uint8>, copy Fts5_extension_function, copy extern function<void(copy ptr<uint8>)>)> xCreateFunction;
+    public extern function<int32(copy ptr<Fts5_api>, copy ptr<uint8>, copy ptr<uint8>, copy ptr<Fts5_tokenizer_v2>, copy extern function<void(copy ptr<uint8>)>)> xCreateTokenizer_v2;
+    public extern function<int32(copy ptr<Fts5_api>, copy ptr<uint8>, copy ptr<ptr<uint8>>, copy ptr<ptr<Fts5_tokenizer_v2>>)> xFindTokenizer_v2;
+}
+
+extend Fts5_api with Zero {
+}
+
+// typedef sqlite_int64
+public type Sqlite_int64 = int64;
+
+// typedef sqlite_uint64
+public type Sqlite_uint64 = uint64;
+
+// typedef sqlite3_int64
+public type Sqlite3_int64 = Sqlite_int64;
+
+// typedef sqlite3_uint64
+public type Sqlite3_uint64 = Sqlite_uint64;
+
+// typedef sqlite3_callback
+public type Sqlite3_callback = extern function<int32(copy ptr<uint8>, copy int32, copy ptr<ptr<uint8>>, copy ptr<ptr<uint8>>)>;
+
+// typedef sqlite3_filename
+public type Sqlite3_filename = ptr<uint8>;
+
+// typedef sqlite3_syscall_ptr
+public type Sqlite3_syscall_ptr = extern function<void()>;
+
+// typedef sqlite3_destructor_type
+public type Sqlite3_destructor_type = extern function<void(copy ptr<uint8>)>;
+
+// typedef sqlite3_rtree_dbl
+public type Sqlite3_rtree_dbl = float64;
+
+// typedef fts5_extension_function
+public type Fts5_extension_function = extern function<void(copy ptr<Fts5ExtensionApi>, copy ptr<Fts5Context>, copy ptr<Sqlite3_context>, copy int32, copy ptr<ptr<Sqlite3_value>>)>;
+
+// ----- constants -----
+
+// The macros of C whose values are numbers, texts, or numbers as pointers.
+public const str sqlite_version = "3.55.0";   // SQLITE_VERSION
+public const int32 sqlite_version_number = 3055000;   // SQLITE_VERSION_NUMBER
+public const str sqlite_source_id = "2026-12-07 14:18:39 c63252be05c68d554991a6c822b67595ea358916c16f2c27d1c611000e56a985";   // SQLITE_SOURCE_ID
+public const str sqlite_scm_branch = "trunk";   // SQLITE_SCM_BRANCH
+public const str sqlite_scm_tags = "release major-release version-3.55.0";   // SQLITE_SCM_TAGS
+public const str sqlite_scm_datetime = "2026-12-07T14:18:39.794Z";   // SQLITE_SCM_DATETIME
+public const int32 sqlite_ok = 0;   // SQLITE_OK
+public const int32 sqlite_error = 1;   // SQLITE_ERROR
+public const int32 sqlite_internal = 2;   // SQLITE_INTERNAL
+public const int32 sqlite_perm = 3;   // SQLITE_PERM
+public const int32 sqlite_abort = 4;   // SQLITE_ABORT
+public const int32 sqlite_busy = 5;   // SQLITE_BUSY
+public const int32 sqlite_locked = 6;   // SQLITE_LOCKED
+public const int32 sqlite_nomem = 7;   // SQLITE_NOMEM
+public const int32 sqlite_readonly = 8;   // SQLITE_READONLY
+public const int32 sqlite_interrupt = 9;   // SQLITE_INTERRUPT
+public const int32 sqlite_ioerr = 10;   // SQLITE_IOERR
+public const int32 sqlite_corrupt = 11;   // SQLITE_CORRUPT
+public const int32 sqlite_notfound = 12;   // SQLITE_NOTFOUND
+public const int32 sqlite_full = 13;   // SQLITE_FULL
+public const int32 sqlite_cantopen = 14;   // SQLITE_CANTOPEN
+public const int32 sqlite_protocol = 15;   // SQLITE_PROTOCOL
+public const int32 sqlite_empty = 16;   // SQLITE_EMPTY
+public const int32 sqlite_schema = 17;   // SQLITE_SCHEMA
+public const int32 sqlite_toobig = 18;   // SQLITE_TOOBIG
+public const int32 sqlite_constraint = 19;   // SQLITE_CONSTRAINT
+public const int32 sqlite_mismatch = 20;   // SQLITE_MISMATCH
+public const int32 sqlite_misuse = 21;   // SQLITE_MISUSE
+public const int32 sqlite_nolfs = 22;   // SQLITE_NOLFS
+public const int32 sqlite_auth = 23;   // SQLITE_AUTH
+public const int32 sqlite_format = 24;   // SQLITE_FORMAT
+public const int32 sqlite_range = 25;   // SQLITE_RANGE
+public const int32 sqlite_notadb = 26;   // SQLITE_NOTADB
+public const int32 sqlite_notice = 27;   // SQLITE_NOTICE
+public const int32 sqlite_warning = 28;   // SQLITE_WARNING
+public const int32 sqlite_moved = 29;   // SQLITE_MOVED
+public const int32 sqlite_row = 100;   // SQLITE_ROW
+public const int32 sqlite_done = 101;   // SQLITE_DONE
+public const int32 sqlite_error_missing_collseq = 257;   // SQLITE_ERROR_MISSING_COLLSEQ
+public const int32 sqlite_error_retry = 513;   // SQLITE_ERROR_RETRY
+public const int32 sqlite_error_snapshot = 769;   // SQLITE_ERROR_SNAPSHOT
+public const int32 sqlite_error_reservesize = 1025;   // SQLITE_ERROR_RESERVESIZE
+public const int32 sqlite_error_key = 1281;   // SQLITE_ERROR_KEY
+public const int32 sqlite_error_unable = 1537;   // SQLITE_ERROR_UNABLE
+public const int32 sqlite_ioerr_read = 266;   // SQLITE_IOERR_READ
+public const int32 sqlite_ioerr_short_read = 522;   // SQLITE_IOERR_SHORT_READ
+public const int32 sqlite_ioerr_write = 778;   // SQLITE_IOERR_WRITE
+public const int32 sqlite_ioerr_fsync = 1034;   // SQLITE_IOERR_FSYNC
+public const int32 sqlite_ioerr_dir_fsync = 1290;   // SQLITE_IOERR_DIR_FSYNC
+public const int32 sqlite_ioerr_truncate = 1546;   // SQLITE_IOERR_TRUNCATE
+public const int32 sqlite_ioerr_fstat = 1802;   // SQLITE_IOERR_FSTAT
+public const int32 sqlite_ioerr_unlock = 2058;   // SQLITE_IOERR_UNLOCK
+public const int32 sqlite_ioerr_rdlock = 2314;   // SQLITE_IOERR_RDLOCK
+public const int32 sqlite_ioerr_delete = 2570;   // SQLITE_IOERR_DELETE
+public const int32 sqlite_ioerr_blocked = 2826;   // SQLITE_IOERR_BLOCKED
+public const int32 sqlite_ioerr_nomem = 3082;   // SQLITE_IOERR_NOMEM
+public const int32 sqlite_ioerr_access = 3338;   // SQLITE_IOERR_ACCESS
+public const int32 sqlite_ioerr_checkreservedlock = 3594;   // SQLITE_IOERR_CHECKRESERVEDLOCK
+public const int32 sqlite_ioerr_lock = 3850;   // SQLITE_IOERR_LOCK
+public const int32 sqlite_ioerr_close = 4106;   // SQLITE_IOERR_CLOSE
+public const int32 sqlite_ioerr_dir_close = 4362;   // SQLITE_IOERR_DIR_CLOSE
+public const int32 sqlite_ioerr_shmopen = 4618;   // SQLITE_IOERR_SHMOPEN
+public const int32 sqlite_ioerr_shmsize = 4874;   // SQLITE_IOERR_SHMSIZE
+public const int32 sqlite_ioerr_shmlock = 5130;   // SQLITE_IOERR_SHMLOCK
+public const int32 sqlite_ioerr_shmmap = 5386;   // SQLITE_IOERR_SHMMAP
+public const int32 sqlite_ioerr_seek = 5642;   // SQLITE_IOERR_SEEK
+public const int32 sqlite_ioerr_delete_noent = 5898;   // SQLITE_IOERR_DELETE_NOENT
+public const int32 sqlite_ioerr_mmap = 6154;   // SQLITE_IOERR_MMAP
+public const int32 sqlite_ioerr_gettemppath = 6410;   // SQLITE_IOERR_GETTEMPPATH
+public const int32 sqlite_ioerr_convpath = 6666;   // SQLITE_IOERR_CONVPATH
+public const int32 sqlite_ioerr_vnode = 6922;   // SQLITE_IOERR_VNODE
+public const int32 sqlite_ioerr_auth = 7178;   // SQLITE_IOERR_AUTH
+public const int32 sqlite_ioerr_begin_atomic = 7434;   // SQLITE_IOERR_BEGIN_ATOMIC
+public const int32 sqlite_ioerr_commit_atomic = 7690;   // SQLITE_IOERR_COMMIT_ATOMIC
+public const int32 sqlite_ioerr_rollback_atomic = 7946;   // SQLITE_IOERR_ROLLBACK_ATOMIC
+public const int32 sqlite_ioerr_data = 8202;   // SQLITE_IOERR_DATA
+public const int32 sqlite_ioerr_corruptfs = 8458;   // SQLITE_IOERR_CORRUPTFS
+public const int32 sqlite_ioerr_in_page = 8714;   // SQLITE_IOERR_IN_PAGE
+public const int32 sqlite_ioerr_badkey = 8970;   // SQLITE_IOERR_BADKEY
+public const int32 sqlite_ioerr_codec = 9226;   // SQLITE_IOERR_CODEC
+public const int32 sqlite_locked_sharedcache = 262;   // SQLITE_LOCKED_SHAREDCACHE
+public const int32 sqlite_locked_vtab = 518;   // SQLITE_LOCKED_VTAB
+public const int32 sqlite_busy_recovery = 261;   // SQLITE_BUSY_RECOVERY
+public const int32 sqlite_busy_snapshot = 517;   // SQLITE_BUSY_SNAPSHOT
+public const int32 sqlite_busy_timeout = 773;   // SQLITE_BUSY_TIMEOUT
+public const int32 sqlite_cantopen_notempdir = 270;   // SQLITE_CANTOPEN_NOTEMPDIR
+public const int32 sqlite_cantopen_isdir = 526;   // SQLITE_CANTOPEN_ISDIR
+public const int32 sqlite_cantopen_fullpath = 782;   // SQLITE_CANTOPEN_FULLPATH
+public const int32 sqlite_cantopen_convpath = 1038;   // SQLITE_CANTOPEN_CONVPATH
+public const int32 sqlite_cantopen_dirtywal = 1294;   // SQLITE_CANTOPEN_DIRTYWAL
+public const int32 sqlite_cantopen_symlink = 1550;   // SQLITE_CANTOPEN_SYMLINK
+public const int32 sqlite_corrupt_vtab = 267;   // SQLITE_CORRUPT_VTAB
+public const int32 sqlite_corrupt_sequence = 523;   // SQLITE_CORRUPT_SEQUENCE
+public const int32 sqlite_corrupt_index = 779;   // SQLITE_CORRUPT_INDEX
+public const int32 sqlite_readonly_recovery = 264;   // SQLITE_READONLY_RECOVERY
+public const int32 sqlite_readonly_cantlock = 520;   // SQLITE_READONLY_CANTLOCK
+public const int32 sqlite_readonly_rollback = 776;   // SQLITE_READONLY_ROLLBACK
+public const int32 sqlite_readonly_dbmoved = 1032;   // SQLITE_READONLY_DBMOVED
+public const int32 sqlite_readonly_cantinit = 1288;   // SQLITE_READONLY_CANTINIT
+public const int32 sqlite_readonly_directory = 1544;   // SQLITE_READONLY_DIRECTORY
+public const int32 sqlite_abort_rollback = 516;   // SQLITE_ABORT_ROLLBACK
+public const int32 sqlite_constraint_check = 275;   // SQLITE_CONSTRAINT_CHECK
+public const int32 sqlite_constraint_commithook = 531;   // SQLITE_CONSTRAINT_COMMITHOOK
+public const int32 sqlite_constraint_foreignkey = 787;   // SQLITE_CONSTRAINT_FOREIGNKEY
+public const int32 sqlite_constraint_function = 1043;   // SQLITE_CONSTRAINT_FUNCTION
+public const int32 sqlite_constraint_notnull = 1299;   // SQLITE_CONSTRAINT_NOTNULL
+public const int32 sqlite_constraint_primarykey = 1555;   // SQLITE_CONSTRAINT_PRIMARYKEY
+public const int32 sqlite_constraint_trigger = 1811;   // SQLITE_CONSTRAINT_TRIGGER
+public const int32 sqlite_constraint_unique = 2067;   // SQLITE_CONSTRAINT_UNIQUE
+public const int32 sqlite_constraint_vtab = 2323;   // SQLITE_CONSTRAINT_VTAB
+public const int32 sqlite_constraint_rowid = 2579;   // SQLITE_CONSTRAINT_ROWID
+public const int32 sqlite_constraint_pinned = 2835;   // SQLITE_CONSTRAINT_PINNED
+public const int32 sqlite_constraint_datatype = 3091;   // SQLITE_CONSTRAINT_DATATYPE
+public const int32 sqlite_notice_recover_wal = 283;   // SQLITE_NOTICE_RECOVER_WAL
+public const int32 sqlite_notice_recover_rollback = 539;   // SQLITE_NOTICE_RECOVER_ROLLBACK
+public const int32 sqlite_notice_rbu = 795;   // SQLITE_NOTICE_RBU
+public const int32 sqlite_warning_autoindex = 284;   // SQLITE_WARNING_AUTOINDEX
+public const int32 sqlite_auth_user = 279;   // SQLITE_AUTH_USER
+public const int32 sqlite_ok_load_permanently = 256;   // SQLITE_OK_LOAD_PERMANENTLY
+public const int32 sqlite_ok_symlink = 512;   // SQLITE_OK_SYMLINK
+public const int32 sqlite_open_readonly = 1;   // SQLITE_OPEN_READONLY
+public const int32 sqlite_open_readwrite = 2;   // SQLITE_OPEN_READWRITE
+public const int32 sqlite_open_create = 4;   // SQLITE_OPEN_CREATE
+public const int32 sqlite_open_deleteonclose = 8;   // SQLITE_OPEN_DELETEONCLOSE
+public const int32 sqlite_open_exclusive = 16;   // SQLITE_OPEN_EXCLUSIVE
+public const int32 sqlite_open_autoproxy = 32;   // SQLITE_OPEN_AUTOPROXY
+public const int32 sqlite_open_uri = 64;   // SQLITE_OPEN_URI
+public const int32 sqlite_open_memory = 128;   // SQLITE_OPEN_MEMORY
+public const int32 sqlite_open_main_db = 256;   // SQLITE_OPEN_MAIN_DB
+public const int32 sqlite_open_temp_db = 512;   // SQLITE_OPEN_TEMP_DB
+public const int32 sqlite_open_transient_db = 1024;   // SQLITE_OPEN_TRANSIENT_DB
+public const int32 sqlite_open_main_journal = 2048;   // SQLITE_OPEN_MAIN_JOURNAL
+public const int32 sqlite_open_temp_journal = 4096;   // SQLITE_OPEN_TEMP_JOURNAL
+public const int32 sqlite_open_subjournal = 8192;   // SQLITE_OPEN_SUBJOURNAL
+public const int32 sqlite_open_super_journal = 16384;   // SQLITE_OPEN_SUPER_JOURNAL
+public const int32 sqlite_open_nomutex = 32768;   // SQLITE_OPEN_NOMUTEX
+public const int32 sqlite_open_fullmutex = 65536;   // SQLITE_OPEN_FULLMUTEX
+public const int32 sqlite_open_sharedcache = 131072;   // SQLITE_OPEN_SHAREDCACHE
+public const int32 sqlite_open_privatecache = 262144;   // SQLITE_OPEN_PRIVATECACHE
+public const int32 sqlite_open_wal = 524288;   // SQLITE_OPEN_WAL
+public const int32 sqlite_open_nofollow = 16777216;   // SQLITE_OPEN_NOFOLLOW
+public const int32 sqlite_open_exrescode = 33554432;   // SQLITE_OPEN_EXRESCODE
+public const int32 sqlite_open_master_journal = 16384;   // SQLITE_OPEN_MASTER_JOURNAL
+public const int32 sqlite_iocap_atomic = 1;   // SQLITE_IOCAP_ATOMIC
+public const int32 sqlite_iocap_atomic512 = 2;   // SQLITE_IOCAP_ATOMIC512
+public const int32 sqlite_iocap_atomic1k = 4;   // SQLITE_IOCAP_ATOMIC1K
+public const int32 sqlite_iocap_atomic2k = 8;   // SQLITE_IOCAP_ATOMIC2K
+public const int32 sqlite_iocap_atomic4k = 16;   // SQLITE_IOCAP_ATOMIC4K
+public const int32 sqlite_iocap_atomic8k = 32;   // SQLITE_IOCAP_ATOMIC8K
+public const int32 sqlite_iocap_atomic16k = 64;   // SQLITE_IOCAP_ATOMIC16K
+public const int32 sqlite_iocap_atomic32k = 128;   // SQLITE_IOCAP_ATOMIC32K
+public const int32 sqlite_iocap_atomic64k = 256;   // SQLITE_IOCAP_ATOMIC64K
+public const int32 sqlite_iocap_safe_append = 512;   // SQLITE_IOCAP_SAFE_APPEND
+public const int32 sqlite_iocap_sequential = 1024;   // SQLITE_IOCAP_SEQUENTIAL
+public const int32 sqlite_iocap_undeletable_when_open = 2048;   // SQLITE_IOCAP_UNDELETABLE_WHEN_OPEN
+public const int32 sqlite_iocap_powersafe_overwrite = 4096;   // SQLITE_IOCAP_POWERSAFE_OVERWRITE
+public const int32 sqlite_iocap_immutable = 8192;   // SQLITE_IOCAP_IMMUTABLE
+public const int32 sqlite_iocap_batch_atomic = 16384;   // SQLITE_IOCAP_BATCH_ATOMIC
+public const int32 sqlite_iocap_subpage_read = 32768;   // SQLITE_IOCAP_SUBPAGE_READ
+public const int32 sqlite_lock_none = 0;   // SQLITE_LOCK_NONE
+public const int32 sqlite_lock_shared = 1;   // SQLITE_LOCK_SHARED
+public const int32 sqlite_lock_reserved = 2;   // SQLITE_LOCK_RESERVED
+public const int32 sqlite_lock_pending = 3;   // SQLITE_LOCK_PENDING
+public const int32 sqlite_lock_exclusive = 4;   // SQLITE_LOCK_EXCLUSIVE
+public const int32 sqlite_sync_normal = 2;   // SQLITE_SYNC_NORMAL
+public const int32 sqlite_sync_full = 3;   // SQLITE_SYNC_FULL
+public const int32 sqlite_sync_dataonly = 16;   // SQLITE_SYNC_DATAONLY
+public const int32 sqlite_fcntl_lockstate = 1;   // SQLITE_FCNTL_LOCKSTATE
+public const int32 sqlite_fcntl_get_lockproxyfile = 2;   // SQLITE_FCNTL_GET_LOCKPROXYFILE
+public const int32 sqlite_fcntl_set_lockproxyfile = 3;   // SQLITE_FCNTL_SET_LOCKPROXYFILE
+public const int32 sqlite_fcntl_last_errno = 4;   // SQLITE_FCNTL_LAST_ERRNO
+public const int32 sqlite_fcntl_size_hint = 5;   // SQLITE_FCNTL_SIZE_HINT
+public const int32 sqlite_fcntl_chunk_size = 6;   // SQLITE_FCNTL_CHUNK_SIZE
+public const int32 sqlite_fcntl_file_pointer = 7;   // SQLITE_FCNTL_FILE_POINTER
+public const int32 sqlite_fcntl_sync_omitted = 8;   // SQLITE_FCNTL_SYNC_OMITTED
+public const int32 sqlite_fcntl_win32_av_retry = 9;   // SQLITE_FCNTL_WIN32_AV_RETRY
+public const int32 sqlite_fcntl_persist_wal = 10;   // SQLITE_FCNTL_PERSIST_WAL
+public const int32 sqlite_fcntl_overwrite = 11;   // SQLITE_FCNTL_OVERWRITE
+public const int32 sqlite_fcntl_vfsname = 12;   // SQLITE_FCNTL_VFSNAME
+public const int32 sqlite_fcntl_powersafe_overwrite = 13;   // SQLITE_FCNTL_POWERSAFE_OVERWRITE
+public const int32 sqlite_fcntl_pragma = 14;   // SQLITE_FCNTL_PRAGMA
+public const int32 sqlite_fcntl_busyhandler = 15;   // SQLITE_FCNTL_BUSYHANDLER
+public const int32 sqlite_fcntl_tempfilename = 16;   // SQLITE_FCNTL_TEMPFILENAME
+public const int32 sqlite_fcntl_mmap_size = 18;   // SQLITE_FCNTL_MMAP_SIZE
+public const int32 sqlite_fcntl_trace = 19;   // SQLITE_FCNTL_TRACE
+public const int32 sqlite_fcntl_has_moved = 20;   // SQLITE_FCNTL_HAS_MOVED
+public const int32 sqlite_fcntl_sync = 21;   // SQLITE_FCNTL_SYNC
+public const int32 sqlite_fcntl_commit_phasetwo = 22;   // SQLITE_FCNTL_COMMIT_PHASETWO
+public const int32 sqlite_fcntl_win32_set_handle = 23;   // SQLITE_FCNTL_WIN32_SET_HANDLE
+public const int32 sqlite_fcntl_wal_block = 24;   // SQLITE_FCNTL_WAL_BLOCK
+public const int32 sqlite_fcntl_zipvfs = 25;   // SQLITE_FCNTL_ZIPVFS
+public const int32 sqlite_fcntl_rbu = 26;   // SQLITE_FCNTL_RBU
+public const int32 sqlite_fcntl_vfs_pointer = 27;   // SQLITE_FCNTL_VFS_POINTER
+public const int32 sqlite_fcntl_journal_pointer = 28;   // SQLITE_FCNTL_JOURNAL_POINTER
+public const int32 sqlite_fcntl_win32_get_handle = 29;   // SQLITE_FCNTL_WIN32_GET_HANDLE
+public const int32 sqlite_fcntl_pdb = 30;   // SQLITE_FCNTL_PDB
+public const int32 sqlite_fcntl_begin_atomic_write = 31;   // SQLITE_FCNTL_BEGIN_ATOMIC_WRITE
+public const int32 sqlite_fcntl_commit_atomic_write = 32;   // SQLITE_FCNTL_COMMIT_ATOMIC_WRITE
+public const int32 sqlite_fcntl_rollback_atomic_write = 33;   // SQLITE_FCNTL_ROLLBACK_ATOMIC_WRITE
+public const int32 sqlite_fcntl_lock_timeout = 34;   // SQLITE_FCNTL_LOCK_TIMEOUT
+public const int32 sqlite_fcntl_data_version = 35;   // SQLITE_FCNTL_DATA_VERSION
+public const int32 sqlite_fcntl_size_limit = 36;   // SQLITE_FCNTL_SIZE_LIMIT
+public const int32 sqlite_fcntl_ckpt_done = 37;   // SQLITE_FCNTL_CKPT_DONE
+public const int32 sqlite_fcntl_reserve_bytes = 38;   // SQLITE_FCNTL_RESERVE_BYTES
+public const int32 sqlite_fcntl_ckpt_start = 39;   // SQLITE_FCNTL_CKPT_START
+public const int32 sqlite_fcntl_external_reader = 40;   // SQLITE_FCNTL_EXTERNAL_READER
+public const int32 sqlite_fcntl_cksm_file = 41;   // SQLITE_FCNTL_CKSM_FILE
+public const int32 sqlite_fcntl_reset_cache = 42;   // SQLITE_FCNTL_RESET_CACHE
+public const int32 sqlite_fcntl_null_io = 43;   // SQLITE_FCNTL_NULL_IO
+public const int32 sqlite_fcntl_block_on_connect = 44;   // SQLITE_FCNTL_BLOCK_ON_CONNECT
+public const int32 sqlite_fcntl_filestat = 45;   // SQLITE_FCNTL_FILESTAT
+public const int32 sqlite_get_lockproxyfile = 2;   // SQLITE_GET_LOCKPROXYFILE
+public const int32 sqlite_set_lockproxyfile = 3;   // SQLITE_SET_LOCKPROXYFILE
+public const int32 sqlite_last_errno = 4;   // SQLITE_LAST_ERRNO
+public const int32 sqlite_access_exists = 0;   // SQLITE_ACCESS_EXISTS
+public const int32 sqlite_access_readwrite = 1;   // SQLITE_ACCESS_READWRITE
+public const int32 sqlite_access_read = 2;   // SQLITE_ACCESS_READ
+public const int32 sqlite_shm_unlock = 1;   // SQLITE_SHM_UNLOCK
+public const int32 sqlite_shm_lock = 2;   // SQLITE_SHM_LOCK
+public const int32 sqlite_shm_shared = 4;   // SQLITE_SHM_SHARED
+public const int32 sqlite_shm_exclusive = 8;   // SQLITE_SHM_EXCLUSIVE
+public const int32 sqlite_shm_nlock = 8;   // SQLITE_SHM_NLOCK
+public const int32 sqlite_config_singlethread = 1;   // SQLITE_CONFIG_SINGLETHREAD
+public const int32 sqlite_config_multithread = 2;   // SQLITE_CONFIG_MULTITHREAD
+public const int32 sqlite_config_serialized = 3;   // SQLITE_CONFIG_SERIALIZED
+public const int32 sqlite_config_malloc = 4;   // SQLITE_CONFIG_MALLOC
+public const int32 sqlite_config_getmalloc = 5;   // SQLITE_CONFIG_GETMALLOC
+public const int32 sqlite_config_scratch = 6;   // SQLITE_CONFIG_SCRATCH
+public const int32 sqlite_config_pagecache = 7;   // SQLITE_CONFIG_PAGECACHE
+public const int32 sqlite_config_heap = 8;   // SQLITE_CONFIG_HEAP
+public const int32 sqlite_config_memstatus = 9;   // SQLITE_CONFIG_MEMSTATUS
+public const int32 sqlite_config_mutex = 10;   // SQLITE_CONFIG_MUTEX
+public const int32 sqlite_config_getmutex = 11;   // SQLITE_CONFIG_GETMUTEX
+public const int32 sqlite_config_lookaside = 13;   // SQLITE_CONFIG_LOOKASIDE
+public const int32 sqlite_config_pcache = 14;   // SQLITE_CONFIG_PCACHE
+public const int32 sqlite_config_getpcache = 15;   // SQLITE_CONFIG_GETPCACHE
+public const int32 sqlite_config_log = 16;   // SQLITE_CONFIG_LOG
+public const int32 sqlite_config_uri = 17;   // SQLITE_CONFIG_URI
+public const int32 sqlite_config_pcache2 = 18;   // SQLITE_CONFIG_PCACHE2
+public const int32 sqlite_config_getpcache2 = 19;   // SQLITE_CONFIG_GETPCACHE2
+public const int32 sqlite_config_covering_index_scan = 20;   // SQLITE_CONFIG_COVERING_INDEX_SCAN
+public const int32 sqlite_config_sqllog = 21;   // SQLITE_CONFIG_SQLLOG
+public const int32 sqlite_config_mmap_size = 22;   // SQLITE_CONFIG_MMAP_SIZE
+public const int32 sqlite_config_win32_heapsize = 23;   // SQLITE_CONFIG_WIN32_HEAPSIZE
+public const int32 sqlite_config_pcache_hdrsz = 24;   // SQLITE_CONFIG_PCACHE_HDRSZ
+public const int32 sqlite_config_pmasz = 25;   // SQLITE_CONFIG_PMASZ
+public const int32 sqlite_config_stmtjrnl_spill = 26;   // SQLITE_CONFIG_STMTJRNL_SPILL
+public const int32 sqlite_config_small_malloc = 27;   // SQLITE_CONFIG_SMALL_MALLOC
+public const int32 sqlite_config_sorterref_size = 28;   // SQLITE_CONFIG_SORTERREF_SIZE
+public const int32 sqlite_config_memdb_maxsize = 29;   // SQLITE_CONFIG_MEMDB_MAXSIZE
+public const int32 sqlite_config_rowid_in_view = 30;   // SQLITE_CONFIG_ROWID_IN_VIEW
+public const int32 sqlite_dbconfig_maindbname = 1000;   // SQLITE_DBCONFIG_MAINDBNAME
+public const int32 sqlite_dbconfig_lookaside = 1001;   // SQLITE_DBCONFIG_LOOKASIDE
+public const int32 sqlite_dbconfig_enable_fkey = 1002;   // SQLITE_DBCONFIG_ENABLE_FKEY
+public const int32 sqlite_dbconfig_enable_trigger = 1003;   // SQLITE_DBCONFIG_ENABLE_TRIGGER
+public const int32 sqlite_dbconfig_enable_fts3_tokenizer = 1004;   // SQLITE_DBCONFIG_ENABLE_FTS3_TOKENIZER
+public const int32 sqlite_dbconfig_enable_load_extension = 1005;   // SQLITE_DBCONFIG_ENABLE_LOAD_EXTENSION
+public const int32 sqlite_dbconfig_no_ckpt_on_close = 1006;   // SQLITE_DBCONFIG_NO_CKPT_ON_CLOSE
+public const int32 sqlite_dbconfig_enable_qpsg = 1007;   // SQLITE_DBCONFIG_ENABLE_QPSG
+public const int32 sqlite_dbconfig_trigger_eqp = 1008;   // SQLITE_DBCONFIG_TRIGGER_EQP
+public const int32 sqlite_dbconfig_reset_database = 1009;   // SQLITE_DBCONFIG_RESET_DATABASE
+public const int32 sqlite_dbconfig_defensive = 1010;   // SQLITE_DBCONFIG_DEFENSIVE
+public const int32 sqlite_dbconfig_writable_schema = 1011;   // SQLITE_DBCONFIG_WRITABLE_SCHEMA
+public const int32 sqlite_dbconfig_legacy_alter_table = 1012;   // SQLITE_DBCONFIG_LEGACY_ALTER_TABLE
+public const int32 sqlite_dbconfig_dqs_dml = 1013;   // SQLITE_DBCONFIG_DQS_DML
+public const int32 sqlite_dbconfig_dqs_ddl = 1014;   // SQLITE_DBCONFIG_DQS_DDL
+public const int32 sqlite_dbconfig_enable_view = 1015;   // SQLITE_DBCONFIG_ENABLE_VIEW
+public const int32 sqlite_dbconfig_legacy_file_format = 1016;   // SQLITE_DBCONFIG_LEGACY_FILE_FORMAT
+public const int32 sqlite_dbconfig_trusted_schema = 1017;   // SQLITE_DBCONFIG_TRUSTED_SCHEMA
+public const int32 sqlite_dbconfig_stmt_scanstatus = 1018;   // SQLITE_DBCONFIG_STMT_SCANSTATUS
+public const int32 sqlite_dbconfig_reverse_scanorder = 1019;   // SQLITE_DBCONFIG_REVERSE_SCANORDER
+public const int32 sqlite_dbconfig_enable_attach_create = 1020;   // SQLITE_DBCONFIG_ENABLE_ATTACH_CREATE
+public const int32 sqlite_dbconfig_enable_attach_write = 1021;   // SQLITE_DBCONFIG_ENABLE_ATTACH_WRITE
+public const int32 sqlite_dbconfig_enable_comments = 1022;   // SQLITE_DBCONFIG_ENABLE_COMMENTS
+public const int32 sqlite_dbconfig_fp_digits = 1023;   // SQLITE_DBCONFIG_FP_DIGITS
+public const int32 sqlite_dbconfig_vdbe_trace = 1024;   // SQLITE_DBCONFIG_VDBE_TRACE
+public const int32 sqlite_dbconfig_max = 1024;   // SQLITE_DBCONFIG_MAX
+public const int32 sqlite_setlk_block_on_connect = 1;   // SQLITE_SETLK_BLOCK_ON_CONNECT
+public const int32 sqlite_deny = 1;   // SQLITE_DENY
+public const int32 sqlite_ignore = 2;   // SQLITE_IGNORE
+public const int32 sqlite_create_index = 1;   // SQLITE_CREATE_INDEX
+public const int32 sqlite_create_table = 2;   // SQLITE_CREATE_TABLE
+public const int32 sqlite_create_temp_index = 3;   // SQLITE_CREATE_TEMP_INDEX
+public const int32 sqlite_create_temp_table = 4;   // SQLITE_CREATE_TEMP_TABLE
+public const int32 sqlite_create_temp_trigger = 5;   // SQLITE_CREATE_TEMP_TRIGGER
+public const int32 sqlite_create_temp_view = 6;   // SQLITE_CREATE_TEMP_VIEW
+public const int32 sqlite_create_trigger = 7;   // SQLITE_CREATE_TRIGGER
+public const int32 sqlite_create_view = 8;   // SQLITE_CREATE_VIEW
+public const int32 sqlite_delete = 9;   // SQLITE_DELETE
+public const int32 sqlite_drop_index = 10;   // SQLITE_DROP_INDEX
+public const int32 sqlite_drop_table = 11;   // SQLITE_DROP_TABLE
+public const int32 sqlite_drop_temp_index = 12;   // SQLITE_DROP_TEMP_INDEX
+public const int32 sqlite_drop_temp_table = 13;   // SQLITE_DROP_TEMP_TABLE
+public const int32 sqlite_drop_temp_trigger = 14;   // SQLITE_DROP_TEMP_TRIGGER
+public const int32 sqlite_drop_temp_view = 15;   // SQLITE_DROP_TEMP_VIEW
+public const int32 sqlite_drop_trigger = 16;   // SQLITE_DROP_TRIGGER
+public const int32 sqlite_drop_view = 17;   // SQLITE_DROP_VIEW
+public const int32 sqlite_insert = 18;   // SQLITE_INSERT
+public const int32 sqlite_pragma = 19;   // SQLITE_PRAGMA
+public const int32 sqlite_read = 20;   // SQLITE_READ
+public const int32 sqlite_select = 21;   // SQLITE_SELECT
+public const int32 sqlite_transaction = 22;   // SQLITE_TRANSACTION
+public const int32 sqlite_update = 23;   // SQLITE_UPDATE
+public const int32 sqlite_attach = 24;   // SQLITE_ATTACH
+public const int32 sqlite_detach = 25;   // SQLITE_DETACH
+public const int32 sqlite_alter_table = 26;   // SQLITE_ALTER_TABLE
+public const int32 sqlite_reindex = 27;   // SQLITE_REINDEX
+public const int32 sqlite_analyze = 28;   // SQLITE_ANALYZE
+public const int32 sqlite_create_vtable = 29;   // SQLITE_CREATE_VTABLE
+public const int32 sqlite_drop_vtable = 30;   // SQLITE_DROP_VTABLE
+public const int32 sqlite_function = 31;   // SQLITE_FUNCTION
+public const int32 sqlite_savepoint = 32;   // SQLITE_SAVEPOINT
+public const int32 sqlite_recursive = 33;   // SQLITE_RECURSIVE
+public const int32 sqlite_trace_stmt = 1;   // SQLITE_TRACE_STMT
+public const int32 sqlite_trace_profile = 2;   // SQLITE_TRACE_PROFILE
+public const int32 sqlite_trace_row = 4;   // SQLITE_TRACE_ROW
+public const int32 sqlite_trace_close = 8;   // SQLITE_TRACE_CLOSE
+public const int32 sqlite_limit_length = 0;   // SQLITE_LIMIT_LENGTH
+public const int32 sqlite_limit_sql_length = 1;   // SQLITE_LIMIT_SQL_LENGTH
+public const int32 sqlite_limit_column = 2;   // SQLITE_LIMIT_COLUMN
+public const int32 sqlite_limit_expr_depth = 3;   // SQLITE_LIMIT_EXPR_DEPTH
+public const int32 sqlite_limit_compound_select = 4;   // SQLITE_LIMIT_COMPOUND_SELECT
+public const int32 sqlite_limit_vdbe_op = 5;   // SQLITE_LIMIT_VDBE_OP
+public const int32 sqlite_limit_function_arg = 6;   // SQLITE_LIMIT_FUNCTION_ARG
+public const int32 sqlite_limit_attached = 7;   // SQLITE_LIMIT_ATTACHED
+public const int32 sqlite_limit_like_pattern_length = 8;   // SQLITE_LIMIT_LIKE_PATTERN_LENGTH
+public const int32 sqlite_limit_variable_number = 9;   // SQLITE_LIMIT_VARIABLE_NUMBER
+public const int32 sqlite_limit_trigger_depth = 10;   // SQLITE_LIMIT_TRIGGER_DEPTH
+public const int32 sqlite_limit_worker_threads = 11;   // SQLITE_LIMIT_WORKER_THREADS
+public const int32 sqlite_limit_parser_depth = 12;   // SQLITE_LIMIT_PARSER_DEPTH
+public const int32 sqlite_limit_schema = 13;   // SQLITE_LIMIT_SCHEMA
+public const int32 sqlite_limit_trigger_steps = 14;   // SQLITE_LIMIT_TRIGGER_STEPS
+public const int32 sqlite_limit_ctes = 15;   // SQLITE_LIMIT_CTES
+public const int32 sqlite_prepare_persistent = 1;   // SQLITE_PREPARE_PERSISTENT
+public const int32 sqlite_prepare_normalize = 2;   // SQLITE_PREPARE_NORMALIZE
+public const int32 sqlite_prepare_no_vtab = 4;   // SQLITE_PREPARE_NO_VTAB
+public const int32 sqlite_prepare_dont_log = 16;   // SQLITE_PREPARE_DONT_LOG
+public const int32 sqlite_prepare_from_ddl = 32;   // SQLITE_PREPARE_FROM_DDL
+public const int32 sqlite_integer = 1;   // SQLITE_INTEGER
+public const int32 sqlite_float = 2;   // SQLITE_FLOAT
+public const int32 sqlite_blob = 4;   // SQLITE_BLOB
+public const int32 sqlite_null = 5;   // SQLITE_NULL
+public const int32 sqlite_text = 3;   // SQLITE_TEXT
+public const int32 sqlite3_text = 3;   // SQLITE3_TEXT
+public const int32 sqlite_utf8 = 1;   // SQLITE_UTF8
+public const int32 sqlite_utf16le = 2;   // SQLITE_UTF16LE
+public const int32 sqlite_utf16be = 3;   // SQLITE_UTF16BE
+public const int32 sqlite_utf16 = 4;   // SQLITE_UTF16
+public const int32 sqlite_any = 5;   // SQLITE_ANY
+public const int32 sqlite_utf16_aligned = 8;   // SQLITE_UTF16_ALIGNED
+public const int32 sqlite_utf8_zt = 16;   // SQLITE_UTF8_ZT
+public const int32 sqlite_deterministic = 2048;   // SQLITE_DETERMINISTIC
+public const int32 sqlite_directonly = 524288;   // SQLITE_DIRECTONLY
+public const int32 sqlite_subtype = 1048576;   // SQLITE_SUBTYPE
+public const int32 sqlite_innocuous = 2097152;   // SQLITE_INNOCUOUS
+public const int32 sqlite_result_subtype = 16777216;   // SQLITE_RESULT_SUBTYPE
+public const int32 sqlite_selforder1 = 33554432;   // SQLITE_SELFORDER1
+public const Sqlite3_destructor_type sqlite_static = 0 as Sqlite3_destructor_type;   // SQLITE_STATIC
+public const Sqlite3_destructor_type sqlite_transient = -1 as Sqlite3_destructor_type;   // SQLITE_TRANSIENT
+public const int32 sqlite_win32_data_directory_type = 1;   // SQLITE_WIN32_DATA_DIRECTORY_TYPE
+public const int32 sqlite_win32_temp_directory_type = 2;   // SQLITE_WIN32_TEMP_DIRECTORY_TYPE
+public const int32 sqlite_txn_none = 0;   // SQLITE_TXN_NONE
+public const int32 sqlite_txn_read = 1;   // SQLITE_TXN_READ
+public const int32 sqlite_txn_write = 2;   // SQLITE_TXN_WRITE
+public const int32 sqlite_index_scan_unique = 1;   // SQLITE_INDEX_SCAN_UNIQUE
+public const int32 sqlite_index_scan_hex = 2;   // SQLITE_INDEX_SCAN_HEX
+public const int32 sqlite_index_constraint_eq = 2;   // SQLITE_INDEX_CONSTRAINT_EQ
+public const int32 sqlite_index_constraint_gt = 4;   // SQLITE_INDEX_CONSTRAINT_GT
+public const int32 sqlite_index_constraint_le = 8;   // SQLITE_INDEX_CONSTRAINT_LE
+public const int32 sqlite_index_constraint_lt = 16;   // SQLITE_INDEX_CONSTRAINT_LT
+public const int32 sqlite_index_constraint_ge = 32;   // SQLITE_INDEX_CONSTRAINT_GE
+public const int32 sqlite_index_constraint_match = 64;   // SQLITE_INDEX_CONSTRAINT_MATCH
+public const int32 sqlite_index_constraint_like = 65;   // SQLITE_INDEX_CONSTRAINT_LIKE
+public const int32 sqlite_index_constraint_glob = 66;   // SQLITE_INDEX_CONSTRAINT_GLOB
+public const int32 sqlite_index_constraint_regexp = 67;   // SQLITE_INDEX_CONSTRAINT_REGEXP
+public const int32 sqlite_index_constraint_ne = 68;   // SQLITE_INDEX_CONSTRAINT_NE
+public const int32 sqlite_index_constraint_isnot = 69;   // SQLITE_INDEX_CONSTRAINT_ISNOT
+public const int32 sqlite_index_constraint_isnotnull = 70;   // SQLITE_INDEX_CONSTRAINT_ISNOTNULL
+public const int32 sqlite_index_constraint_isnull = 71;   // SQLITE_INDEX_CONSTRAINT_ISNULL
+public const int32 sqlite_index_constraint_is = 72;   // SQLITE_INDEX_CONSTRAINT_IS
+public const int32 sqlite_index_constraint_limit = 73;   // SQLITE_INDEX_CONSTRAINT_LIMIT
+public const int32 sqlite_index_constraint_offset = 74;   // SQLITE_INDEX_CONSTRAINT_OFFSET
+public const int32 sqlite_index_constraint_function = 150;   // SQLITE_INDEX_CONSTRAINT_FUNCTION
+public const int32 sqlite_mutex_fast = 0;   // SQLITE_MUTEX_FAST
+public const int32 sqlite_mutex_recursive = 1;   // SQLITE_MUTEX_RECURSIVE
+public const int32 sqlite_mutex_static_main = 2;   // SQLITE_MUTEX_STATIC_MAIN
+public const int32 sqlite_mutex_static_mem = 3;   // SQLITE_MUTEX_STATIC_MEM
+public const int32 sqlite_mutex_static_mem2 = 4;   // SQLITE_MUTEX_STATIC_MEM2
+public const int32 sqlite_mutex_static_open = 4;   // SQLITE_MUTEX_STATIC_OPEN
+public const int32 sqlite_mutex_static_prng = 5;   // SQLITE_MUTEX_STATIC_PRNG
+public const int32 sqlite_mutex_static_lru = 6;   // SQLITE_MUTEX_STATIC_LRU
+public const int32 sqlite_mutex_static_lru2 = 7;   // SQLITE_MUTEX_STATIC_LRU2
+public const int32 sqlite_mutex_static_pmem = 7;   // SQLITE_MUTEX_STATIC_PMEM
+public const int32 sqlite_mutex_static_app1 = 8;   // SQLITE_MUTEX_STATIC_APP1
+public const int32 sqlite_mutex_static_app2 = 9;   // SQLITE_MUTEX_STATIC_APP2
+public const int32 sqlite_mutex_static_app3 = 10;   // SQLITE_MUTEX_STATIC_APP3
+public const int32 sqlite_mutex_static_vfs1 = 11;   // SQLITE_MUTEX_STATIC_VFS1
+public const int32 sqlite_mutex_static_vfs2 = 12;   // SQLITE_MUTEX_STATIC_VFS2
+public const int32 sqlite_mutex_static_vfs3 = 13;   // SQLITE_MUTEX_STATIC_VFS3
+public const int32 sqlite_mutex_static_master = 2;   // SQLITE_MUTEX_STATIC_MASTER
+public const int32 sqlite_testctrl_first = 5;   // SQLITE_TESTCTRL_FIRST
+public const int32 sqlite_testctrl_prng_save = 5;   // SQLITE_TESTCTRL_PRNG_SAVE
+public const int32 sqlite_testctrl_prng_restore = 6;   // SQLITE_TESTCTRL_PRNG_RESTORE
+public const int32 sqlite_testctrl_prng_reset = 7;   // SQLITE_TESTCTRL_PRNG_RESET
+public const int32 sqlite_testctrl_fk_no_action = 7;   // SQLITE_TESTCTRL_FK_NO_ACTION
+public const int32 sqlite_testctrl_bitvec_test = 8;   // SQLITE_TESTCTRL_BITVEC_TEST
+public const int32 sqlite_testctrl_fault_install = 9;   // SQLITE_TESTCTRL_FAULT_INSTALL
+public const int32 sqlite_testctrl_benign_malloc_hooks = 10;   // SQLITE_TESTCTRL_BENIGN_MALLOC_HOOKS
+public const int32 sqlite_testctrl_pending_byte = 11;   // SQLITE_TESTCTRL_PENDING_BYTE
+public const int32 sqlite_testctrl_assert = 12;   // SQLITE_TESTCTRL_ASSERT
+public const int32 sqlite_testctrl_always = 13;   // SQLITE_TESTCTRL_ALWAYS
+public const int32 sqlite_testctrl_reserve = 14;   // SQLITE_TESTCTRL_RESERVE
+public const int32 sqlite_testctrl_json_selfcheck = 14;   // SQLITE_TESTCTRL_JSON_SELFCHECK
+public const int32 sqlite_testctrl_optimizations = 15;   // SQLITE_TESTCTRL_OPTIMIZATIONS
+public const int32 sqlite_testctrl_iskeyword = 16;   // SQLITE_TESTCTRL_ISKEYWORD
+public const int32 sqlite_testctrl_getopt = 16;   // SQLITE_TESTCTRL_GETOPT
+public const int32 sqlite_testctrl_scratchmalloc = 17;   // SQLITE_TESTCTRL_SCRATCHMALLOC
+public const int32 sqlite_testctrl_internal_functions = 17;   // SQLITE_TESTCTRL_INTERNAL_FUNCTIONS
+public const int32 sqlite_testctrl_localtime_fault = 18;   // SQLITE_TESTCTRL_LOCALTIME_FAULT
+public const int32 sqlite_testctrl_explain_stmt = 19;   // SQLITE_TESTCTRL_EXPLAIN_STMT
+public const int32 sqlite_testctrl_once_reset_threshold = 19;   // SQLITE_TESTCTRL_ONCE_RESET_THRESHOLD
+public const int32 sqlite_testctrl_never_corrupt = 20;   // SQLITE_TESTCTRL_NEVER_CORRUPT
+public const int32 sqlite_testctrl_vdbe_coverage = 21;   // SQLITE_TESTCTRL_VDBE_COVERAGE
+public const int32 sqlite_testctrl_byteorder = 22;   // SQLITE_TESTCTRL_BYTEORDER
+public const int32 sqlite_testctrl_isinit = 23;   // SQLITE_TESTCTRL_ISINIT
+public const int32 sqlite_testctrl_sorter_mmap = 24;   // SQLITE_TESTCTRL_SORTER_MMAP
+public const int32 sqlite_testctrl_imposter = 25;   // SQLITE_TESTCTRL_IMPOSTER
+public const int32 sqlite_testctrl_parser_coverage = 26;   // SQLITE_TESTCTRL_PARSER_COVERAGE
+public const int32 sqlite_testctrl_result_intreal = 27;   // SQLITE_TESTCTRL_RESULT_INTREAL
+public const int32 sqlite_testctrl_prng_seed = 28;   // SQLITE_TESTCTRL_PRNG_SEED
+public const int32 sqlite_testctrl_extra_schema_checks = 29;   // SQLITE_TESTCTRL_EXTRA_SCHEMA_CHECKS
+public const int32 sqlite_testctrl_seek_count = 30;   // SQLITE_TESTCTRL_SEEK_COUNT
+public const int32 sqlite_testctrl_traceflags = 31;   // SQLITE_TESTCTRL_TRACEFLAGS
+public const int32 sqlite_testctrl_tune = 32;   // SQLITE_TESTCTRL_TUNE
+public const int32 sqlite_testctrl_logest = 33;   // SQLITE_TESTCTRL_LOGEST
+public const int32 sqlite_testctrl_uselongdouble = 34;   // SQLITE_TESTCTRL_USELONGDOUBLE
+public const int32 sqlite_testctrl_atof = 34;   // SQLITE_TESTCTRL_ATOF
+public const int32 sqlite_testctrl_expire_stmts = 35;   // SQLITE_TESTCTRL_EXPIRE_STMTS
+public const int32 sqlite_testctrl_fp_digits = 36;   // SQLITE_TESTCTRL_FP_DIGITS
+public const int32 sqlite_testctrl_last = 36;   // SQLITE_TESTCTRL_LAST
+public const int32 sqlite_copy = 0;   // SQLITE_COPY
+public const int32 sqlite_xfer = 1;   // SQLITE_XFER
+public const int32 sqlite_finish = 2;   // SQLITE_FINISH
+public const int32 sqlite_status_memory_used = 0;   // SQLITE_STATUS_MEMORY_USED
+public const int32 sqlite_status_pagecache_used = 1;   // SQLITE_STATUS_PAGECACHE_USED
+public const int32 sqlite_status_pagecache_overflow = 2;   // SQLITE_STATUS_PAGECACHE_OVERFLOW
+public const int32 sqlite_status_scratch_used = 3;   // SQLITE_STATUS_SCRATCH_USED
+public const int32 sqlite_status_scratch_overflow = 4;   // SQLITE_STATUS_SCRATCH_OVERFLOW
+public const int32 sqlite_status_malloc_size = 5;   // SQLITE_STATUS_MALLOC_SIZE
+public const int32 sqlite_status_parser_stack = 6;   // SQLITE_STATUS_PARSER_STACK
+public const int32 sqlite_status_pagecache_size = 7;   // SQLITE_STATUS_PAGECACHE_SIZE
+public const int32 sqlite_status_scratch_size = 8;   // SQLITE_STATUS_SCRATCH_SIZE
+public const int32 sqlite_status_malloc_count = 9;   // SQLITE_STATUS_MALLOC_COUNT
+public const int32 sqlite_dbstatus_lookaside_used = 0;   // SQLITE_DBSTATUS_LOOKASIDE_USED
+public const int32 sqlite_dbstatus_cache_used = 1;   // SQLITE_DBSTATUS_CACHE_USED
+public const int32 sqlite_dbstatus_schema_used = 2;   // SQLITE_DBSTATUS_SCHEMA_USED
+public const int32 sqlite_dbstatus_stmt_used = 3;   // SQLITE_DBSTATUS_STMT_USED
+public const int32 sqlite_dbstatus_lookaside_hit = 4;   // SQLITE_DBSTATUS_LOOKASIDE_HIT
+public const int32 sqlite_dbstatus_lookaside_miss_size = 5;   // SQLITE_DBSTATUS_LOOKASIDE_MISS_SIZE
+public const int32 sqlite_dbstatus_lookaside_miss_full = 6;   // SQLITE_DBSTATUS_LOOKASIDE_MISS_FULL
+public const int32 sqlite_dbstatus_cache_hit = 7;   // SQLITE_DBSTATUS_CACHE_HIT
+public const int32 sqlite_dbstatus_cache_miss = 8;   // SQLITE_DBSTATUS_CACHE_MISS
+public const int32 sqlite_dbstatus_cache_write = 9;   // SQLITE_DBSTATUS_CACHE_WRITE
+public const int32 sqlite_dbstatus_deferred_fks = 10;   // SQLITE_DBSTATUS_DEFERRED_FKS
+public const int32 sqlite_dbstatus_cache_used_shared = 11;   // SQLITE_DBSTATUS_CACHE_USED_SHARED
+public const int32 sqlite_dbstatus_cache_spill = 12;   // SQLITE_DBSTATUS_CACHE_SPILL
+public const int32 sqlite_dbstatus_tempbuf_spill = 13;   // SQLITE_DBSTATUS_TEMPBUF_SPILL
+public const int32 sqlite_dbstatus_max = 13;   // SQLITE_DBSTATUS_MAX
+public const int32 sqlite_stmtstatus_fullscan_step = 1;   // SQLITE_STMTSTATUS_FULLSCAN_STEP
+public const int32 sqlite_stmtstatus_sort = 2;   // SQLITE_STMTSTATUS_SORT
+public const int32 sqlite_stmtstatus_autoindex = 3;   // SQLITE_STMTSTATUS_AUTOINDEX
+public const int32 sqlite_stmtstatus_vm_step = 4;   // SQLITE_STMTSTATUS_VM_STEP
+public const int32 sqlite_stmtstatus_reprepare = 5;   // SQLITE_STMTSTATUS_REPREPARE
+public const int32 sqlite_stmtstatus_run = 6;   // SQLITE_STMTSTATUS_RUN
+public const int32 sqlite_stmtstatus_filter_miss = 7;   // SQLITE_STMTSTATUS_FILTER_MISS
+public const int32 sqlite_stmtstatus_filter_hit = 8;   // SQLITE_STMTSTATUS_FILTER_HIT
+public const int32 sqlite_stmtstatus_memused = 99;   // SQLITE_STMTSTATUS_MEMUSED
+public const int32 sqlite_checkpoint_noop = -1;   // SQLITE_CHECKPOINT_NOOP
+public const int32 sqlite_checkpoint_passive = 0;   // SQLITE_CHECKPOINT_PASSIVE
+public const int32 sqlite_checkpoint_full = 1;   // SQLITE_CHECKPOINT_FULL
+public const int32 sqlite_checkpoint_restart = 2;   // SQLITE_CHECKPOINT_RESTART
+public const int32 sqlite_checkpoint_truncate = 3;   // SQLITE_CHECKPOINT_TRUNCATE
+public const int32 sqlite_vtab_constraint_support = 1;   // SQLITE_VTAB_CONSTRAINT_SUPPORT
+public const int32 sqlite_vtab_innocuous = 2;   // SQLITE_VTAB_INNOCUOUS
+public const int32 sqlite_vtab_directonly = 3;   // SQLITE_VTAB_DIRECTONLY
+public const int32 sqlite_vtab_uses_all_schemas = 4;   // SQLITE_VTAB_USES_ALL_SCHEMAS
+public const int32 sqlite_rollback = 1;   // SQLITE_ROLLBACK
+public const int32 sqlite_fail = 3;   // SQLITE_FAIL
+public const int32 sqlite_replace = 5;   // SQLITE_REPLACE
+public const int32 sqlite_scanstat_nloop = 0;   // SQLITE_SCANSTAT_NLOOP
+public const int32 sqlite_scanstat_nvisit = 1;   // SQLITE_SCANSTAT_NVISIT
+public const int32 sqlite_scanstat_est = 2;   // SQLITE_SCANSTAT_EST
+public const int32 sqlite_scanstat_name = 3;   // SQLITE_SCANSTAT_NAME
+public const int32 sqlite_scanstat_explain = 4;   // SQLITE_SCANSTAT_EXPLAIN
+public const int32 sqlite_scanstat_selectid = 5;   // SQLITE_SCANSTAT_SELECTID
+public const int32 sqlite_scanstat_parentid = 6;   // SQLITE_SCANSTAT_PARENTID
+public const int32 sqlite_scanstat_ncycle = 7;   // SQLITE_SCANSTAT_NCYCLE
+public const int32 sqlite_scanstat_complex = 1;   // SQLITE_SCANSTAT_COMPLEX
+public const int32 sqlite_serialize_nocopy = 1;   // SQLITE_SERIALIZE_NOCOPY
+public const int32 sqlite_deserialize_freeonclose = 1;   // SQLITE_DESERIALIZE_FREEONCLOSE
+public const int32 sqlite_deserialize_resizeable = 2;   // SQLITE_DESERIALIZE_RESIZEABLE
+public const int32 sqlite_deserialize_readonly = 4;   // SQLITE_DESERIALIZE_READONLY
+public const int32 sqlite_carray_int32 = 0;   // SQLITE_CARRAY_INT32
+public const int32 sqlite_carray_int64 = 1;   // SQLITE_CARRAY_INT64
+public const int32 sqlite_carray_double = 2;   // SQLITE_CARRAY_DOUBLE
+public const int32 sqlite_carray_text = 3;   // SQLITE_CARRAY_TEXT
+public const int32 sqlite_carray_blob = 4;   // SQLITE_CARRAY_BLOB
+public const int32 carray_int32 = 0;   // CARRAY_INT32
+public const int32 carray_int64 = 1;   // CARRAY_INT64
+public const int32 carray_double = 2;   // CARRAY_DOUBLE
+public const int32 carray_text = 3;   // CARRAY_TEXT
+public const int32 carray_blob = 4;   // CARRAY_BLOB
+public const int32 not_within = 0;   // NOT_WITHIN
+public const int32 partly_within = 1;   // PARTLY_WITHIN
+public const int32 fully_within = 2;   // FULLY_WITHIN
+public const int32 fts5_tokenize_query = 1;   // FTS5_TOKENIZE_QUERY
+public const int32 fts5_tokenize_prefix = 2;   // FTS5_TOKENIZE_PREFIX
+public const int32 fts5_tokenize_document = 4;   // FTS5_TOKENIZE_DOCUMENT
+public const int32 fts5_tokenize_aux = 8;   // FTS5_TOKENIZE_AUX
+public const int32 fts5_token_colocated = 1;   // FTS5_TOKEN_COLOCATED
+
+// ----- functions -----
+
+public extern "C" {
+    ptr<uint8> sqlite3_libversion();
+    ptr<uint8> sqlite3_sourceid();
+    int32 sqlite3_libversion_number();
+    int32 sqlite3_compileoption_used(copy ptr<uint8> zOptName);
+    ptr<uint8> sqlite3_compileoption_get(copy int32 n);
+    int32 sqlite3_threadsafe();
+    int32 sqlite3_close(copy ptr<Sqlite3> arg1);
+    int32 sqlite3_close_v2(copy ptr<Sqlite3> arg1);
+    int32 sqlite3_exec(copy ptr<Sqlite3> arg1, copy ptr<uint8> sql, copy extern function<int32(copy ptr<uint8>, copy int32, copy ptr<ptr<uint8>>, copy ptr<ptr<uint8>>)> callback, copy ptr<uint8> arg4, copy ptr<ptr<uint8>> errmsg);
+    int32 sqlite3_initialize();
+    int32 sqlite3_shutdown();
+    int32 sqlite3_os_init();
+    int32 sqlite3_os_end();
+    int32 sqlite3_config(copy int32 arg1, ...);
+    int32 sqlite3_db_config(copy ptr<Sqlite3> arg1, copy int32 op, ...);
+    int32 sqlite3_extended_result_codes(copy ptr<Sqlite3> arg1, copy int32 onoff);
+    Sqlite3_int64 sqlite3_last_insert_rowid(copy ptr<Sqlite3> arg1);
+    void sqlite3_set_last_insert_rowid(copy ptr<Sqlite3> arg1, copy Sqlite3_int64 arg2);
+    int32 sqlite3_changes(copy ptr<Sqlite3> arg1);
+    Sqlite3_int64 sqlite3_changes64(copy ptr<Sqlite3> arg1);
+    int32 sqlite3_total_changes(copy ptr<Sqlite3> arg1);
+    Sqlite3_int64 sqlite3_total_changes64(copy ptr<Sqlite3> arg1);
+    void sqlite3_interrupt(copy ptr<Sqlite3> arg1);
+    int32 sqlite3_is_interrupted(copy ptr<Sqlite3> arg1);
+    int32 sqlite3_complete(copy ptr<uint8> sql);
+    int32 sqlite3_complete16(copy ptr<uint8> sql);
+    Sqlite3_int64 sqlite3_incomplete(copy ptr<uint8> sql);
+    int32 sqlite3_busy_handler(copy ptr<Sqlite3> arg1, copy extern function<int32(copy ptr<uint8>, copy int32)> arg2, copy ptr<uint8> arg3);
+    int32 sqlite3_busy_timeout(copy ptr<Sqlite3> arg1, copy int32 ms);
+    int32 sqlite3_setlk_timeout(copy ptr<Sqlite3> arg1, copy int32 ms, copy int32 flags);
+    int32 sqlite3_get_table(copy ptr<Sqlite3> db, copy ptr<uint8> zSql, copy ptr<ptr<ptr<uint8>>> pazResult, copy ptr<int32> pnRow, copy ptr<int32> pnColumn, copy ptr<ptr<uint8>> pzErrmsg);
+    void sqlite3_free_table(copy ptr<ptr<uint8>> result);
+    ptr<uint8> sqlite3_mprintf(copy ptr<uint8> arg1, ...);
+    ptr<uint8> sqlite3_snprintf(copy int32 arg1, copy ptr<uint8> arg2, copy ptr<uint8> arg3, ...);
+    ptr<uint8> sqlite3_malloc(copy int32 arg1);
+    ptr<uint8> sqlite3_malloc64(copy Sqlite3_uint64 arg1);
+    ptr<uint8> sqlite3_realloc(copy ptr<uint8> arg1, copy int32 arg2);
+    ptr<uint8> sqlite3_realloc64(copy ptr<uint8> arg1, copy Sqlite3_uint64 arg2);
+    void sqlite3_free(copy ptr<uint8> arg1);
+    Sqlite3_uint64 sqlite3_msize(copy ptr<uint8> arg1);
+    Sqlite3_int64 sqlite3_memory_used();
+    Sqlite3_int64 sqlite3_memory_highwater(copy int32 resetFlag);
+    void sqlite3_randomness(copy int32 n, copy ptr<uint8> p);
+    int32 sqlite3_set_authorizer(copy ptr<Sqlite3> arg1, copy extern function<int32(copy ptr<uint8>, copy int32, copy ptr<uint8>, copy ptr<uint8>, copy ptr<uint8>, copy ptr<uint8>)> xAuth, copy ptr<uint8> pUserData);
+    ptr<uint8> sqlite3_trace(copy ptr<Sqlite3> arg1, copy extern function<void(copy ptr<uint8>, copy ptr<uint8>)> xTrace, copy ptr<uint8> arg3);
+    ptr<uint8> sqlite3_profile(copy ptr<Sqlite3> arg1, copy extern function<void(copy ptr<uint8>, copy ptr<uint8>, copy Sqlite3_uint64)> xProfile, copy ptr<uint8> arg3);
+    int32 sqlite3_trace_v2(copy ptr<Sqlite3> arg1, copy uint32 uMask, copy extern function<int32(copy uint32, copy ptr<uint8>, copy ptr<uint8>, copy ptr<uint8>)> xCallback, copy ptr<uint8> pCtx);
+    void sqlite3_progress_handler(copy ptr<Sqlite3> arg1, copy int32 arg2, copy extern function<int32(copy ptr<uint8>)> arg3, copy ptr<uint8> arg4);
+    int32 sqlite3_open(copy ptr<uint8> filename, copy ptr<ptr<Sqlite3>> ppDb);
+    int32 sqlite3_open16(copy ptr<uint8> filename, copy ptr<ptr<Sqlite3>> ppDb);
+    int32 sqlite3_open_v2(copy ptr<uint8> filename, copy ptr<ptr<Sqlite3>> ppDb, copy int32 flags, copy ptr<uint8> zVfs);
+    ptr<uint8> sqlite3_uri_parameter(copy Sqlite3_filename z, copy ptr<uint8> zParam);
+    int32 sqlite3_uri_boolean(copy Sqlite3_filename z, copy ptr<uint8> zParam, copy int32 bDefault);
+    Sqlite3_int64 sqlite3_uri_int64(copy Sqlite3_filename arg1, copy ptr<uint8> arg2, copy Sqlite3_int64 arg3);
+    ptr<uint8> sqlite3_uri_key(copy Sqlite3_filename z, copy int32 n);
+    ptr<uint8> sqlite3_filename_database(copy Sqlite3_filename arg1);
+    ptr<uint8> sqlite3_filename_journal(copy Sqlite3_filename arg1);
+    ptr<uint8> sqlite3_filename_wal(copy Sqlite3_filename arg1);
+    ptr<Sqlite3_file> sqlite3_database_file_object(copy ptr<uint8> arg1);
+    Sqlite3_filename sqlite3_create_filename(copy ptr<uint8> zDatabase, copy ptr<uint8> zJournal, copy ptr<uint8> zWal, copy int32 nParam, copy ptr<ptr<uint8>> azParam);
+    void sqlite3_free_filename(copy Sqlite3_filename arg1);
+    int32 sqlite3_errcode(copy ptr<Sqlite3> db);
+    int32 sqlite3_extended_errcode(copy ptr<Sqlite3> db);
+    ptr<uint8> sqlite3_errmsg(copy ptr<Sqlite3> arg1);
+    ptr<uint8> sqlite3_errmsg16(copy ptr<Sqlite3> arg1);
+    ptr<uint8> sqlite3_errstr(copy int32 arg1);
+    int32 sqlite3_error_offset(copy ptr<Sqlite3> db);
+    int32 sqlite3_set_errmsg(copy ptr<Sqlite3> db, copy int32 errcode, copy ptr<uint8> zErrMsg);
+    int32 sqlite3_limit(copy ptr<Sqlite3> arg1, copy int32 id, copy int32 newVal);
+    int32 sqlite3_prepare(copy ptr<Sqlite3> db, copy ptr<uint8> zSql, copy int32 nByte, copy ptr<ptr<Sqlite3_stmt>> ppStmt, copy ptr<ptr<uint8>> pzTail);
+    int32 sqlite3_prepare_v2(copy ptr<Sqlite3> db, copy ptr<uint8> zSql, copy int32 nByte, copy ptr<ptr<Sqlite3_stmt>> ppStmt, copy ptr<ptr<uint8>> pzTail);
+    int32 sqlite3_prepare_v3(copy ptr<Sqlite3> db, copy ptr<uint8> zSql, copy int32 nByte, copy uint32 prepFlags, copy ptr<ptr<Sqlite3_stmt>> ppStmt, copy ptr<ptr<uint8>> pzTail);
+    int32 sqlite3_prepare16(copy ptr<Sqlite3> db, copy ptr<uint8> zSql, copy int32 nByte, copy ptr<ptr<Sqlite3_stmt>> ppStmt, copy ptr<ptr<uint8>> pzTail);
+    int32 sqlite3_prepare16_v2(copy ptr<Sqlite3> db, copy ptr<uint8> zSql, copy int32 nByte, copy ptr<ptr<Sqlite3_stmt>> ppStmt, copy ptr<ptr<uint8>> pzTail);
+    int32 sqlite3_prepare16_v3(copy ptr<Sqlite3> db, copy ptr<uint8> zSql, copy int32 nByte, copy uint32 prepFlags, copy ptr<ptr<Sqlite3_stmt>> ppStmt, copy ptr<ptr<uint8>> pzTail);
+    ptr<uint8> sqlite3_sql(copy ptr<Sqlite3_stmt> pStmt);
+    ptr<uint8> sqlite3_expanded_sql(copy ptr<Sqlite3_stmt> pStmt);
+    int32 sqlite3_stmt_readonly(copy ptr<Sqlite3_stmt> pStmt);
+    int32 sqlite3_stmt_isexplain(copy ptr<Sqlite3_stmt> pStmt);
+    int32 sqlite3_stmt_explain(copy ptr<Sqlite3_stmt> pStmt, copy int32 eMode);
+    int32 sqlite3_stmt_busy(copy ptr<Sqlite3_stmt> arg1);
+    int32 sqlite3_bind_blob(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2, copy ptr<uint8> arg3, copy int32 n, copy extern function<void(copy ptr<uint8>)> arg5);
+    int32 sqlite3_bind_blob64(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2, copy ptr<uint8> arg3, copy Sqlite3_uint64 arg4, copy extern function<void(copy ptr<uint8>)> arg5);
+    int32 sqlite3_bind_double(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2, copy float64 arg3);
+    int32 sqlite3_bind_int(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2, copy int32 arg3);
+    int32 sqlite3_bind_int64(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2, copy Sqlite3_int64 arg3);
+    int32 sqlite3_bind_null(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2);
+    int32 sqlite3_bind_text(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2, copy ptr<uint8> arg3, copy int32 arg4, copy extern function<void(copy ptr<uint8>)> arg5);
+    int32 sqlite3_bind_text16(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2, copy ptr<uint8> arg3, copy int32 arg4, copy extern function<void(copy ptr<uint8>)> arg5);
+    int32 sqlite3_bind_text64(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2, copy ptr<uint8> arg3, copy Sqlite3_uint64 arg4, copy extern function<void(copy ptr<uint8>)> arg5, copy uint8 encoding);
+    int32 sqlite3_bind_value(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2, copy ptr<Sqlite3_value> arg3);
+    int32 sqlite3_bind_pointer(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2, copy ptr<uint8> arg3, copy ptr<uint8> arg4, copy extern function<void(copy ptr<uint8>)> arg5);
+    int32 sqlite3_bind_zeroblob(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2, copy int32 n);
+    int32 sqlite3_bind_zeroblob64(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2, copy Sqlite3_uint64 arg3);
+    int32 sqlite3_bind_parameter_count(copy ptr<Sqlite3_stmt> arg1);
+    ptr<uint8> sqlite3_bind_parameter_name(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2);
+    int32 sqlite3_bind_parameter_index(copy ptr<Sqlite3_stmt> arg1, copy ptr<uint8> zName);
+    int32 sqlite3_clear_bindings(copy ptr<Sqlite3_stmt> arg1);
+    int32 sqlite3_column_count(copy ptr<Sqlite3_stmt> pStmt);
+    ptr<uint8> sqlite3_column_name(copy ptr<Sqlite3_stmt> arg1, copy int32 n);
+    ptr<uint8> sqlite3_column_name16(copy ptr<Sqlite3_stmt> arg1, copy int32 n);
+    ptr<uint8> sqlite3_column_database_name(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2);
+    ptr<uint8> sqlite3_column_database_name16(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2);
+    ptr<uint8> sqlite3_column_table_name(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2);
+    ptr<uint8> sqlite3_column_table_name16(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2);
+    ptr<uint8> sqlite3_column_origin_name(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2);
+    ptr<uint8> sqlite3_column_origin_name16(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2);
+    ptr<uint8> sqlite3_column_decltype(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2);
+    ptr<uint8> sqlite3_column_decltype16(copy ptr<Sqlite3_stmt> arg1, copy int32 arg2);
+    int32 sqlite3_step(copy ptr<Sqlite3_stmt> arg1);
+    int32 sqlite3_data_count(copy ptr<Sqlite3_stmt> pStmt);
+    ptr<uint8> sqlite3_column_blob(copy ptr<Sqlite3_stmt> arg1, copy int32 iCol);
+    float64 sqlite3_column_double(copy ptr<Sqlite3_stmt> arg1, copy int32 iCol);
+    int32 sqlite3_column_int(copy ptr<Sqlite3_stmt> arg1, copy int32 iCol);
+    Sqlite3_int64 sqlite3_column_int64(copy ptr<Sqlite3_stmt> arg1, copy int32 iCol);
+    ptr<uint8> sqlite3_column_text(copy ptr<Sqlite3_stmt> arg1, copy int32 iCol);
+    ptr<uint8> sqlite3_column_text16(copy ptr<Sqlite3_stmt> arg1, copy int32 iCol);
+    ptr<Sqlite3_value> sqlite3_column_value(copy ptr<Sqlite3_stmt> arg1, copy int32 iCol);
+    int32 sqlite3_column_bytes(copy ptr<Sqlite3_stmt> arg1, copy int32 iCol);
+    int32 sqlite3_column_bytes16(copy ptr<Sqlite3_stmt> arg1, copy int32 iCol);
+    int32 sqlite3_column_type(copy ptr<Sqlite3_stmt> arg1, copy int32 iCol);
+    int32 sqlite3_finalize(copy ptr<Sqlite3_stmt> pStmt);
+    int32 sqlite3_reset(copy ptr<Sqlite3_stmt> pStmt);
+    int32 sqlite3_create_function(copy ptr<Sqlite3> db, copy ptr<uint8> zFunctionName, copy int32 nArg, copy int32 eTextRep, copy ptr<uint8> pApp, copy extern function<void(copy ptr<Sqlite3_context>, copy int32, copy ptr<ptr<Sqlite3_value>>)> xFunc, copy extern function<void(copy ptr<Sqlite3_context>, copy int32, copy ptr<ptr<Sqlite3_value>>)> xStep, copy extern function<void(copy ptr<Sqlite3_context>)> xFinal);
+    int32 sqlite3_create_function16(copy ptr<Sqlite3> db, copy ptr<uint8> zFunctionName, copy int32 nArg, copy int32 eTextRep, copy ptr<uint8> pApp, copy extern function<void(copy ptr<Sqlite3_context>, copy int32, copy ptr<ptr<Sqlite3_value>>)> xFunc, copy extern function<void(copy ptr<Sqlite3_context>, copy int32, copy ptr<ptr<Sqlite3_value>>)> xStep, copy extern function<void(copy ptr<Sqlite3_context>)> xFinal);
+    int32 sqlite3_create_function_v2(copy ptr<Sqlite3> db, copy ptr<uint8> zFunctionName, copy int32 nArg, copy int32 eTextRep, copy ptr<uint8> pApp, copy extern function<void(copy ptr<Sqlite3_context>, copy int32, copy ptr<ptr<Sqlite3_value>>)> xFunc, copy extern function<void(copy ptr<Sqlite3_context>, copy int32, copy ptr<ptr<Sqlite3_value>>)> xStep, copy extern function<void(copy ptr<Sqlite3_context>)> xFinal, copy extern function<void(copy ptr<uint8>)> xDestroy);
+    int32 sqlite3_create_window_function(copy ptr<Sqlite3> db, copy ptr<uint8> zFunctionName, copy int32 nArg, copy int32 eTextRep, copy ptr<uint8> pApp, copy extern function<void(copy ptr<Sqlite3_context>, copy int32, copy ptr<ptr<Sqlite3_value>>)> xStep, copy extern function<void(copy ptr<Sqlite3_context>)> xFinal, copy extern function<void(copy ptr<Sqlite3_context>)> xValue, copy extern function<void(copy ptr<Sqlite3_context>, copy int32, copy ptr<ptr<Sqlite3_value>>)> xInverse, copy extern function<void(copy ptr<uint8>)> xDestroy);
+    int32 sqlite3_aggregate_count(copy ptr<Sqlite3_context> arg1);
+    int32 sqlite3_expired(copy ptr<Sqlite3_stmt> arg1);
+    int32 sqlite3_transfer_bindings(copy ptr<Sqlite3_stmt> arg1, copy ptr<Sqlite3_stmt> arg2);
+    int32 sqlite3_global_recover();
+    void sqlite3_thread_cleanup();
+    int32 sqlite3_memory_alarm(copy extern function<void(copy ptr<uint8>, copy Sqlite3_int64, copy int32)> arg1, copy ptr<uint8> arg2, copy Sqlite3_int64 arg3);
+    ptr<uint8> sqlite3_value_blob(copy ptr<Sqlite3_value> arg1);
+    float64 sqlite3_value_double(copy ptr<Sqlite3_value> arg1);
+    int32 sqlite3_value_int(copy ptr<Sqlite3_value> arg1);
+    Sqlite3_int64 sqlite3_value_int64(copy ptr<Sqlite3_value> arg1);
+    ptr<uint8> sqlite3_value_pointer(copy ptr<Sqlite3_value> arg1, copy ptr<uint8> arg2);
+    ptr<uint8> sqlite3_value_text(copy ptr<Sqlite3_value> arg1);
+    ptr<uint8> sqlite3_value_text16(copy ptr<Sqlite3_value> arg1);
+    ptr<uint8> sqlite3_value_text16le(copy ptr<Sqlite3_value> arg1);
+    ptr<uint8> sqlite3_value_text16be(copy ptr<Sqlite3_value> arg1);
+    int32 sqlite3_value_bytes(copy ptr<Sqlite3_value> arg1);
+    int32 sqlite3_value_bytes16(copy ptr<Sqlite3_value> arg1);
+    int32 sqlite3_value_type(copy ptr<Sqlite3_value> arg1);
+    int32 sqlite3_value_numeric_type(copy ptr<Sqlite3_value> arg1);
+    int32 sqlite3_value_nochange(copy ptr<Sqlite3_value> arg1);
+    int32 sqlite3_value_frombind(copy ptr<Sqlite3_value> arg1);
+    int32 sqlite3_value_encoding(copy ptr<Sqlite3_value> arg1);
+    uint32 sqlite3_value_subtype(copy ptr<Sqlite3_value> arg1);
+    ptr<Sqlite3_value> sqlite3_value_dup(copy ptr<Sqlite3_value> arg1);
+    void sqlite3_value_free(copy ptr<Sqlite3_value> arg1);
+    ptr<uint8> sqlite3_aggregate_context(copy ptr<Sqlite3_context> arg1, copy int32 nBytes);
+    ptr<uint8> sqlite3_user_data(copy ptr<Sqlite3_context> arg1);
+    ptr<Sqlite3> sqlite3_context_db_handle(copy ptr<Sqlite3_context> arg1);
+    ptr<uint8> sqlite3_get_auxdata(copy ptr<Sqlite3_context> arg1, copy int32 n);
+    void sqlite3_set_auxdata(copy ptr<Sqlite3_context> arg1, copy int32 n, copy ptr<uint8> arg3, copy extern function<void(copy ptr<uint8>)> arg4);
+    ptr<uint8> sqlite3_get_clientdata(copy ptr<Sqlite3> arg1, copy ptr<uint8> arg2);
+    int32 sqlite3_set_clientdata(copy ptr<Sqlite3> arg1, copy ptr<uint8> arg2, copy ptr<uint8> arg3, copy extern function<void(copy ptr<uint8>)> arg4);
+    void sqlite3_result_blob(copy ptr<Sqlite3_context> arg1, copy ptr<uint8> arg2, copy int32 arg3, copy extern function<void(copy ptr<uint8>)> arg4);
+    void sqlite3_result_blob64(copy ptr<Sqlite3_context> arg1, copy ptr<uint8> arg2, copy Sqlite3_uint64 arg3, copy extern function<void(copy ptr<uint8>)> arg4);
+    void sqlite3_result_double(copy ptr<Sqlite3_context> arg1, copy float64 arg2);
+    void sqlite3_result_error(copy ptr<Sqlite3_context> arg1, copy ptr<uint8> arg2, copy int32 arg3);
+    void sqlite3_result_error16(copy ptr<Sqlite3_context> arg1, copy ptr<uint8> arg2, copy int32 arg3);
+    void sqlite3_result_error_toobig(copy ptr<Sqlite3_context> arg1);
+    void sqlite3_result_error_nomem(copy ptr<Sqlite3_context> arg1);
+    void sqlite3_result_error_code(copy ptr<Sqlite3_context> arg1, copy int32 arg2);
+    void sqlite3_result_int(copy ptr<Sqlite3_context> arg1, copy int32 arg2);
+    void sqlite3_result_int64(copy ptr<Sqlite3_context> arg1, copy Sqlite3_int64 arg2);
+    void sqlite3_result_null(copy ptr<Sqlite3_context> arg1);
+    void sqlite3_result_text(copy ptr<Sqlite3_context> arg1, copy ptr<uint8> arg2, copy int32 arg3, copy extern function<void(copy ptr<uint8>)> arg4);
+    void sqlite3_result_text64(copy ptr<Sqlite3_context> arg1, copy ptr<uint8> z, copy Sqlite3_uint64 n, copy extern function<void(copy ptr<uint8>)> arg4, copy uint8 encoding);
+    void sqlite3_result_text16(copy ptr<Sqlite3_context> arg1, copy ptr<uint8> arg2, copy int32 arg3, copy extern function<void(copy ptr<uint8>)> arg4);
+    void sqlite3_result_text16le(copy ptr<Sqlite3_context> arg1, copy ptr<uint8> arg2, copy int32 arg3, copy extern function<void(copy ptr<uint8>)> arg4);
+    void sqlite3_result_text16be(copy ptr<Sqlite3_context> arg1, copy ptr<uint8> arg2, copy int32 arg3, copy extern function<void(copy ptr<uint8>)> arg4);
+    void sqlite3_result_value(copy ptr<Sqlite3_context> arg1, copy ptr<Sqlite3_value> arg2);
+    void sqlite3_result_pointer(copy ptr<Sqlite3_context> arg1, copy ptr<uint8> arg2, copy ptr<uint8> arg3, copy extern function<void(copy ptr<uint8>)> arg4);
+    void sqlite3_result_zeroblob(copy ptr<Sqlite3_context> arg1, copy int32 n);
+    int32 sqlite3_result_zeroblob64(copy ptr<Sqlite3_context> arg1, copy Sqlite3_uint64 n);
+    void sqlite3_result_subtype(copy ptr<Sqlite3_context> arg1, copy uint32 arg2);
+    int32 sqlite3_create_collation(copy ptr<Sqlite3> arg1, copy ptr<uint8> zName, copy int32 eTextRep, copy ptr<uint8> pArg, copy extern function<int32(copy ptr<uint8>, copy int32, copy ptr<uint8>, copy int32, copy ptr<uint8>)> xCompare);
+    int32 sqlite3_create_collation_v2(copy ptr<Sqlite3> arg1, copy ptr<uint8> zName, copy int32 eTextRep, copy ptr<uint8> pArg, copy extern function<int32(copy ptr<uint8>, copy int32, copy ptr<uint8>, copy int32, copy ptr<uint8>)> xCompare, copy extern function<void(copy ptr<uint8>)> xDestroy);
+    int32 sqlite3_create_collation16(copy ptr<Sqlite3> arg1, copy ptr<uint8> zName, copy int32 eTextRep, copy ptr<uint8> pArg, copy extern function<int32(copy ptr<uint8>, copy int32, copy ptr<uint8>, copy int32, copy ptr<uint8>)> xCompare);
+    int32 sqlite3_collation_needed(copy ptr<Sqlite3> arg1, copy ptr<uint8> arg2, copy extern function<void(copy ptr<uint8>, copy ptr<Sqlite3>, copy int32, copy ptr<uint8>)> arg3);
+    int32 sqlite3_collation_needed16(copy ptr<Sqlite3> arg1, copy ptr<uint8> arg2, copy extern function<void(copy ptr<uint8>, copy ptr<Sqlite3>, copy int32, copy ptr<uint8>)> arg3);
+    int32 sqlite3_sleep(copy int32 arg1);
+    int32 sqlite3_win32_set_directory(copy uint32 type_, copy ptr<uint8> zValue);
+    int32 sqlite3_win32_set_directory8(copy uint32 type_, copy ptr<uint8> zValue);
+    int32 sqlite3_win32_set_directory16(copy uint32 type_, copy ptr<uint8> zValue);
+    int32 sqlite3_get_autocommit(copy ptr<Sqlite3> arg1);
+    ptr<Sqlite3> sqlite3_db_handle(copy ptr<Sqlite3_stmt> arg1);
+    ptr<uint8> sqlite3_db_name(copy ptr<Sqlite3> db, copy int32 n);
+    Sqlite3_filename sqlite3_db_filename(copy ptr<Sqlite3> db, copy ptr<uint8> zDbName);
+    int32 sqlite3_db_readonly(copy ptr<Sqlite3> db, copy ptr<uint8> zDbName);
+    int32 sqlite3_txn_state(copy ptr<Sqlite3> arg1, copy ptr<uint8> zSchema);
+    ptr<Sqlite3_stmt> sqlite3_next_stmt(copy ptr<Sqlite3> pDb, copy ptr<Sqlite3_stmt> pStmt);
+    ptr<uint8> sqlite3_commit_hook(copy ptr<Sqlite3> arg1, copy extern function<int32(copy ptr<uint8>)> arg2, copy ptr<uint8> arg3);
+    ptr<uint8> sqlite3_rollback_hook(copy ptr<Sqlite3> arg1, copy extern function<void(copy ptr<uint8>)> arg2, copy ptr<uint8> arg3);
+    int32 sqlite3_autovacuum_pages(copy ptr<Sqlite3> db, copy extern function<uint32(copy ptr<uint8>, copy ptr<uint8>, copy uint32, copy uint32, copy uint32)> arg2, copy ptr<uint8> arg3, copy extern function<void(copy ptr<uint8>)> arg4);
+    ptr<uint8> sqlite3_update_hook(copy ptr<Sqlite3> arg1, copy extern function<void(copy ptr<uint8>, copy int32, copy ptr<uint8>, copy ptr<uint8>, copy Sqlite3_int64)> arg2, copy ptr<uint8> arg3);
+    int32 sqlite3_enable_shared_cache(copy int32 arg1);
+    int32 sqlite3_release_memory(copy int32 arg1);
+    int32 sqlite3_db_release_memory(copy ptr<Sqlite3> arg1);
+    Sqlite3_int64 sqlite3_soft_heap_limit64(copy Sqlite3_int64 n);
+    Sqlite3_int64 sqlite3_hard_heap_limit64(copy Sqlite3_int64 n);
+    void sqlite3_soft_heap_limit(copy int32 n);
+    int32 sqlite3_table_column_metadata(copy ptr<Sqlite3> db, copy ptr<uint8> zDbName, copy ptr<uint8> zTableName, copy ptr<uint8> zColumnName, copy ptr<ptr<uint8>> pzDataType, copy ptr<ptr<uint8>> pzCollSeq, copy ptr<int32> pNotNull, copy ptr<int32> pPrimaryKey, copy ptr<int32> pAutoinc);
+    int32 sqlite3_load_extension(copy ptr<Sqlite3> db, copy ptr<uint8> zFile, copy ptr<uint8> zProc, copy ptr<ptr<uint8>> pzErrMsg);
+    int32 sqlite3_enable_load_extension(copy ptr<Sqlite3> db, copy int32 onoff);
+    int32 sqlite3_auto_extension(copy extern function<void()> xEntryPoint);
+    int32 sqlite3_cancel_auto_extension(copy extern function<void()> xEntryPoint);
+    void sqlite3_reset_auto_extension();
+    int32 sqlite3_create_module(copy ptr<Sqlite3> db, copy ptr<uint8> zName, copy ptr<Sqlite3_module> p, copy ptr<uint8> pClientData);
+    int32 sqlite3_create_module_v2(copy ptr<Sqlite3> db, copy ptr<uint8> zName, copy ptr<Sqlite3_module> p, copy ptr<uint8> pClientData, copy extern function<void(copy ptr<uint8>)> xDestroy);
+    int32 sqlite3_drop_modules(copy ptr<Sqlite3> db, copy ptr<ptr<uint8>> azKeep);
+    int32 sqlite3_declare_vtab(copy ptr<Sqlite3> arg1, copy ptr<uint8> zSQL);
+    int32 sqlite3_overload_function(copy ptr<Sqlite3> arg1, copy ptr<uint8> zFuncName, copy int32 nArg);
+    int32 sqlite3_blob_open(copy ptr<Sqlite3> arg1, copy ptr<uint8> zDb, copy ptr<uint8> zTable, copy ptr<uint8> zColumn, copy Sqlite3_int64 iRow, copy int32 flags, copy ptr<ptr<Sqlite3_blob>> ppBlob);
+    int32 sqlite3_blob_reopen(copy ptr<Sqlite3_blob> arg1, copy Sqlite3_int64 arg2);
+    int32 sqlite3_blob_close(copy ptr<Sqlite3_blob> arg1);
+    int32 sqlite3_blob_bytes(copy ptr<Sqlite3_blob> arg1);
+    int32 sqlite3_blob_read(copy ptr<Sqlite3_blob> arg1, copy ptr<uint8> z, copy int32 n, copy int32 iOffset);
+    int32 sqlite3_blob_write(copy ptr<Sqlite3_blob> arg1, copy ptr<uint8> z, copy int32 n, copy int32 iOffset);
+    ptr<Sqlite3_vfs> sqlite3_vfs_find(copy ptr<uint8> zVfsName);
+    int32 sqlite3_vfs_register(copy ptr<Sqlite3_vfs> arg1, copy int32 makeDflt);
+    int32 sqlite3_vfs_unregister(copy ptr<Sqlite3_vfs> arg1);
+    ptr<Sqlite3_mutex> sqlite3_mutex_alloc(copy int32 arg1);
+    void sqlite3_mutex_free(copy ptr<Sqlite3_mutex> arg1);
+    void sqlite3_mutex_enter(copy ptr<Sqlite3_mutex> arg1);
+    int32 sqlite3_mutex_try(copy ptr<Sqlite3_mutex> arg1);
+    void sqlite3_mutex_leave(copy ptr<Sqlite3_mutex> arg1);
+    int32 sqlite3_mutex_held(copy ptr<Sqlite3_mutex> arg1);
+    int32 sqlite3_mutex_notheld(copy ptr<Sqlite3_mutex> arg1);
+    ptr<Sqlite3_mutex> sqlite3_db_mutex(copy ptr<Sqlite3> arg1);
+    int32 sqlite3_file_control(copy ptr<Sqlite3> arg1, copy ptr<uint8> zDbName, copy int32 op, copy ptr<uint8> arg4);
+    int32 sqlite3_test_control(copy int32 op, ...);
+    int32 sqlite3_keyword_count();
+    int32 sqlite3_keyword_name(copy int32 arg1, copy ptr<ptr<uint8>> arg2, copy ptr<int32> arg3);
+    int32 sqlite3_keyword_check(copy ptr<uint8> arg1, copy int32 arg2);
+    ptr<Sqlite3_str> sqlite3_str_new(copy ptr<Sqlite3> arg1);
+    ptr<uint8> sqlite3_str_finish(copy ptr<Sqlite3_str> arg1);
+    void sqlite3_str_free(copy ptr<Sqlite3_str> arg1);
+    void sqlite3_result_str(copy ptr<Sqlite3_context> arg1, copy ptr<Sqlite3_str> arg2, copy int32 arg3);
+    void sqlite3_str_appendf(copy ptr<Sqlite3_str> arg1, copy ptr<uint8> zFormat, ...);
+    void sqlite3_str_append(copy ptr<Sqlite3_str> arg1, copy ptr<uint8> zIn, copy int32 n);
+    void sqlite3_str_appendall(copy ptr<Sqlite3_str> arg1, copy ptr<uint8> zIn);
+    void sqlite3_str_appendchar(copy ptr<Sqlite3_str> arg1, copy int32 n, copy int8 c);
+    void sqlite3_str_reset(copy ptr<Sqlite3_str> arg1);
+    void sqlite3_str_truncate(copy ptr<Sqlite3_str> arg1, copy int32 n);
+    int32 sqlite3_str_errcode(copy ptr<Sqlite3_str> arg1);
+    int32 sqlite3_str_length(copy ptr<Sqlite3_str> arg1);
+    ptr<uint8> sqlite3_str_value(copy ptr<Sqlite3_str> arg1);
+    int32 sqlite3_status(copy int32 op, copy ptr<int32> pCurrent, copy ptr<int32> pHighwater, copy int32 resetFlag);
+    int32 sqlite3_status64(copy int32 op, copy ptr<Sqlite3_int64> pCurrent, copy ptr<Sqlite3_int64> pHighwater, copy int32 resetFlag);
+    int32 sqlite3_db_status(copy ptr<Sqlite3> arg1, copy int32 op, copy ptr<int32> pCur, copy ptr<int32> pHiwtr, copy int32 resetFlg);
+    int32 sqlite3_db_status64(copy ptr<Sqlite3> arg1, copy int32 arg2, copy ptr<Sqlite3_int64> arg3, copy ptr<Sqlite3_int64> arg4, copy int32 arg5);
+    int32 sqlite3_stmt_status(copy ptr<Sqlite3_stmt> arg1, copy int32 op, copy int32 resetFlg);
+    ptr<Sqlite3_backup> sqlite3_backup_init(copy ptr<Sqlite3> pDest, copy ptr<uint8> zDestName, copy ptr<Sqlite3> pSource, copy ptr<uint8> zSourceName);
+    int32 sqlite3_backup_step(copy ptr<Sqlite3_backup> p, copy int32 nPage);
+    int32 sqlite3_backup_finish(copy ptr<Sqlite3_backup> p);
+    int32 sqlite3_backup_remaining(copy ptr<Sqlite3_backup> p);
+    int32 sqlite3_backup_pagecount(copy ptr<Sqlite3_backup> p);
+    int32 sqlite3_unlock_notify(copy ptr<Sqlite3> pBlocked, copy extern function<void(copy ptr<ptr<uint8>>, copy int32)> xNotify, copy ptr<uint8> pNotifyArg);
+    int32 sqlite3_stricmp(copy ptr<uint8> arg1, copy ptr<uint8> arg2);
+    int32 sqlite3_strnicmp(copy ptr<uint8> arg1, copy ptr<uint8> arg2, copy int32 arg3);
+    int32 sqlite3_strglob(copy ptr<uint8> zGlob, copy ptr<uint8> zStr);
+    int32 sqlite3_strlike(copy ptr<uint8> zGlob, copy ptr<uint8> zStr, copy uint32 cEsc);
+    void sqlite3_log(copy int32 iErrCode, copy ptr<uint8> zFormat, ...);
+    ptr<uint8> sqlite3_wal_hook(copy ptr<Sqlite3> arg1, copy extern function<int32(copy ptr<uint8>, copy ptr<Sqlite3>, copy ptr<uint8>, copy int32)> arg2, copy ptr<uint8> arg3);
+    int32 sqlite3_wal_autocheckpoint(copy ptr<Sqlite3> db, copy int32 n);
+    int32 sqlite3_wal_checkpoint(copy ptr<Sqlite3> db, copy ptr<uint8> zDb);
+    int32 sqlite3_wal_checkpoint_v2(copy ptr<Sqlite3> db, copy ptr<uint8> zDb, copy int32 eMode, copy ptr<int32> pnLog, copy ptr<int32> pnCkpt);
+    int32 sqlite3_vtab_config(copy ptr<Sqlite3> arg1, copy int32 op, ...);
+    int32 sqlite3_vtab_on_conflict(copy ptr<Sqlite3> arg1);
+    int32 sqlite3_vtab_nochange(copy ptr<Sqlite3_context> arg1);
+    ptr<uint8> sqlite3_vtab_collation(copy ptr<Sqlite3_index_info> arg1, copy int32 arg2);
+    int32 sqlite3_vtab_distinct(copy ptr<Sqlite3_index_info> arg1);
+    int32 sqlite3_vtab_in(copy ptr<Sqlite3_index_info> arg1, copy int32 iCons, copy int32 bHandle);
+    int32 sqlite3_vtab_in_first(copy ptr<Sqlite3_value> pVal, copy ptr<ptr<Sqlite3_value>> ppOut);
+    int32 sqlite3_vtab_in_next(copy ptr<Sqlite3_value> pVal, copy ptr<ptr<Sqlite3_value>> ppOut);
+    int32 sqlite3_vtab_rhs_value(copy ptr<Sqlite3_index_info> arg1, copy int32 arg2, copy ptr<ptr<Sqlite3_value>> ppVal);
+    int32 sqlite3_stmt_scanstatus(copy ptr<Sqlite3_stmt> pStmt, copy int32 idx, copy int32 iScanStatusOp, copy ptr<uint8> pOut);
+    int32 sqlite3_stmt_scanstatus_v2(copy ptr<Sqlite3_stmt> pStmt, copy int32 idx, copy int32 iScanStatusOp, copy int32 flags, copy ptr<uint8> pOut);
+    void sqlite3_stmt_scanstatus_reset(copy ptr<Sqlite3_stmt> arg1);
+    int32 sqlite3_db_cacheflush(copy ptr<Sqlite3> arg1);
+    int32 sqlite3_system_errno(copy ptr<Sqlite3> arg1);
+    int32 sqlite3_snapshot_get(copy ptr<Sqlite3> db, copy ptr<uint8> zSchema, copy ptr<ptr<Sqlite3_snapshot>> ppSnapshot);
+    int32 sqlite3_snapshot_open(copy ptr<Sqlite3> db, copy ptr<uint8> zSchema, copy ptr<Sqlite3_snapshot> pSnapshot);
+    void sqlite3_snapshot_free(copy ptr<Sqlite3_snapshot> arg1);
+    int32 sqlite3_snapshot_cmp(copy ptr<Sqlite3_snapshot> p1, copy ptr<Sqlite3_snapshot> p2);
+    int32 sqlite3_snapshot_recover(copy ptr<Sqlite3> db, copy ptr<uint8> zDb);
+    ptr<uint8> sqlite3_serialize(copy ptr<Sqlite3> db, copy ptr<uint8> zSchema, copy ptr<Sqlite3_int64> piSize, copy uint32 mFlags);
+    int32 sqlite3_deserialize(copy ptr<Sqlite3> db, copy ptr<uint8> zSchema, copy ptr<uint8> pData, copy Sqlite3_int64 szDb, copy Sqlite3_int64 szBuf, copy uint32 mFlags);
+    int32 sqlite3_carray_bind_v2(copy ptr<Sqlite3_stmt> pStmt, copy int32 i, copy ptr<uint8> aData, copy int32 nData, copy int32 mFlags, copy extern function<void(copy ptr<uint8>)> xDel, copy ptr<uint8> pDel);
+    int32 sqlite3_carray_bind(copy ptr<Sqlite3_stmt> pStmt, copy int32 i, copy ptr<uint8> aData, copy int32 nData, copy int32 mFlags, copy extern function<void(copy ptr<uint8>)> xDel);
+    int32 sqlite3_rtree_geometry_callback(copy ptr<Sqlite3> db, copy ptr<uint8> zGeom, copy extern function<int32(copy ptr<Sqlite3_rtree_geometry>, copy int32, copy ptr<Sqlite3_rtree_dbl>, copy ptr<int32>)> xGeom, copy ptr<uint8> pContext);
+    int32 sqlite3_rtree_query_callback(copy ptr<Sqlite3> db, copy ptr<uint8> zQueryFunc, copy extern function<int32(copy ptr<Sqlite3_rtree_query_info>)> xQueryFunc, copy ptr<uint8> pContext, copy extern function<void(copy ptr<uint8>)> xDestructor);
+}
+
+// ----- variables -----
+
+// Variables of C: every use of one is `unsafe`, since C may change it at any time.
+public extern "C" {
+    // an array of C without a length (`[]`): it has 0 elements here, and the rest
+    // follow it in memory
+    // `const` in C: what writes it may fault
+    int8[0] sqlite3_version;
+    ptr<uint8> sqlite3_temp_directory;
+    ptr<uint8> sqlite3_data_directory;
+}
+
+// ----- left out -----
+//
+// Declarations that hkl cannot write:
+//   sqlite3_vmprintf: it takes a `va_list`, which hkl cannot make
+//   sqlite3_vsnprintf: it takes a `va_list`, which hkl cannot make
+//   sqlite3_str_vappendf: it takes a `va_list`, which hkl cannot make
+//
+// Macros whose values are no number and no text:
+//   SQLITE_EXTERN SQLITE_STDCALL

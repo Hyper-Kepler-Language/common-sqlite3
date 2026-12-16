@@ -1,0 +1,124 @@
+// The package `sqlite3`: the safe layer over the C library, what programs use.
+//
+// Written by hand over raw.hkl, which `hklc bind` made. A `Database` owns its
+// connection and closes it when it dies; a failure is a `SqlError` with SQLite's
+// code and message.
+
+import std::list;
+import std::string;
+import raw;
+
+public type SqlError {
+    public int32 code;
+    public String message;
+}
+
+public type Database {
+    ptr<Sqlite3> handle;
+}
+
+extend Database with Drop {
+    void drop(borrow self) {
+        unsafe { sqlite3_close(copy self.handle); }
+    }
+}
+
+// The text C gives, copied: `count` bytes, or up to the zero if `count` is -1.
+private String text_of(copy ptr<uint8> start, copy int count) {
+    mut String out = new String("");
+    if start == null<uint8> {
+        return out;
+    }
+    mut int i = 0;
+    unsafe {
+        while (count < 0 && start[i] != 0) || i < count {
+            (borrow out).push_byte(copy start[i]);
+            i += 1;
+        }
+    }
+    return out;
+}
+
+private SqlError error_of(copy ptr<Sqlite3> handle, copy int32 code) {
+    ptr<uint8> message = unsafe { sqlite3_errmsg(copy handle); };
+    return new SqlError(copy code, text_of(copy message, -1));
+}
+
+extend Database {
+    // Opens the database in the file at `path`; ":memory:" is one in memory.
+    public Database!SqlError open(ref str path) {
+        ptr<uint8> name = unsafe { hkl_c_string(ref path); };
+        mut ptr<Sqlite3> handle = null<Sqlite3>;
+        int32 code = unsafe { sqlite3_open(copy name, (borrow handle) as ptr<ptr<Sqlite3>>); };
+        unsafe { hkl_c_string_free(copy name); }
+        if code != sqlite_ok {
+            SqlError failed = error_of(copy handle, copy code);
+            unsafe { sqlite3_close(copy handle); }
+            return failed;
+        }
+        return Database { handle = copy handle; };
+    }
+
+    // Runs statements that give no rows.
+    public void!SqlError execute(ref self, ref str sql) {
+        ptr<uint8> text = unsafe { hkl_c_string(ref sql); };
+        int32 code = unsafe { sqlite3_exec(copy self.handle, copy text, null<uint8> as Sqlite3_callback, null<uint8>, null<ptr<uint8>>); };
+        unsafe { hkl_c_string_free(copy text); }
+        if code != sqlite_ok {
+            return error_of(copy self.handle, copy code);
+        }
+        return;
+    }
+
+    // Runs one statement and gives its rows, every value as text.
+    public List<List<String>>!SqlError query(ref self, ref str sql) {
+        List<String> none_given = new List<String>();
+        return (ref self).query_with(ref sql, ref none_given);
+    }
+
+    // The same with a text for each `?` of the statement. SQLite copies each text
+    // (`SQLITE_TRANSIENT`), so it does not have to stay.
+    public List<List<String>>!SqlError query_with(ref self, ref str sql, ref List<String> values) {
+        mut ptr<Sqlite3_stmt> statement = null<Sqlite3_stmt>;
+        int32 prepared = unsafe { sqlite3_prepare_v2(copy self.handle, str_start(ref sql), str_length(ref sql) as int32, (borrow statement) as ptr<ptr<Sqlite3_stmt>>, null<ptr<uint8>>); };
+        if prepared != sqlite_ok {
+            return error_of(copy self.handle, copy prepared);
+        }
+        for (int i in 0..(ref values).len()) {
+            str value = (ref values[i]).as_str();
+            int32 bound = unsafe { sqlite3_bind_text(copy statement, (i + 1) as int32, str_start(ref value), str_length(ref value) as int32, sqlite_transient); };
+            if bound != sqlite_ok {
+                unsafe { sqlite3_finalize(copy statement); }
+                return error_of(copy self.handle, copy bound);
+            }
+        }
+        mut List<List<String>> rows = new List<List<String>>();
+        mut int32 code = unsafe { sqlite3_step(copy statement); };
+        while code == sqlite_row {
+            int32 columns = unsafe { sqlite3_column_count(copy statement); };
+            mut List<String> row = new List<String>();
+            for (int i in 0..columns as int) {
+                ptr<uint8> value = unsafe { sqlite3_column_text(copy statement, i as int32); };
+                int32 length = unsafe { sqlite3_column_bytes(copy statement, i as int32); };
+                (borrow row).push(text_of(copy value, length as int));
+            }
+            (borrow rows).push(move row);
+            code = unsafe { sqlite3_step(copy statement); };
+        }
+        unsafe { sqlite3_finalize(copy statement); }
+        if code != sqlite_done {
+            return error_of(copy self.handle, copy code);
+        }
+        return rows;
+    }
+}
+
+// The version of the SQLite library the program runs with.
+public String library_version() {
+    return text_of(unsafe { sqlite3_libversion(); }, -1);
+}
+
+// The same, as the variable `sqlite3_version` of the library has it.
+public String version_variable() {
+    return text_of(unsafe { (ref sqlite3_version) as ptr<uint8>; }, -1);
+}

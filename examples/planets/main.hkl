@@ -1,0 +1,42 @@
+// Opens a database in memory, makes a table, and prints what a query gives.
+
+import std::io;
+import std::list;
+import std::string;
+import sqlite3;
+
+int! main() {
+    switch by run() {
+        ok => {}
+        error failed => {
+            String message = deep failed.message;
+            eprintln(ref format "sqlite error {failed.code}: {message}");
+            return 1;
+        }
+    }
+    return 0;
+}
+
+void!SqlError run() {
+    String version = library_version();
+    String variable = version_variable();
+    println(ref format "SQLite {version} {variable == version}");
+    Database db = Database::open(":memory:")?;
+    (ref db).execute("create table planets (name text, moons integer); insert into planets values ('Earth', 1), ('Mars', 2), ('Jupiter', 95);")?;
+    List<List<String>> rows = (ref db).query("select name, moons from planets where moons > 1 order by moons desc")?;
+    for (List<String> row in ref rows) {
+        println(ref format "{row[0]} has {row[1]} moons");
+    }
+    mut List<String> wanted = new List<String>();
+    (borrow wanted).push(new String("Mars"));
+    List<List<String>> found = (ref db).query_with("select moons from planets where name = ?", ref wanted)?;
+    println(ref format "Mars, asked with a value: {found[0][0]} moons");
+    switch by (ref db).query("select nothing from nowhere") {
+        ok found => {}
+        error failed => {
+            String message = deep failed.message;
+            println(ref format "a wrong query fails: {message}");
+        }
+    }
+    return;
+}
